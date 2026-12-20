@@ -31,6 +31,9 @@ const GEOGRAPHY={
 "Antártida":{"Antártida y territorios australes":"AQ BV GS TF"}
 };
 const GENRES={
+"Raíces puertorriqueñas y jíbaras":"música jíbara|musica jibara|jibaro|jibara|puerto rican folk|aguinaldos|seis puertorriqueño|plena|bomba puertorriqueña|décima|trova puertorriqueña|cuatro puertorriqueño",
+"Música tradicional cubana":"son cubano|son montuno|cuban son|música cubana|musica cubana|cuban music|timba|guaracha|danzón|rumba cubana|bolero cubano|punto guajiro|nueva trova|chachachá|mambo",
+"Música europea por país":"italian music|italian pop|musica italiana|italo disco|french music|chanson française|french pop|german music|schlager|deutschpop|volksmusik",
 "Salsa y música tropical":"salsa|salsa clásica|salsa dura|salsa brava|salsa romántica|salsa caleña|salsa cubana|salsa choke|salsa venezolana|salsa colombiana|son cubano|timba|guaracha|mambo|chachacha|bolero son|merengue|merengue típico|merengue urbano|bachata|bachata romántica|bachata sensual|tropical|latin jazz|boogaloo|pachanga|descarga|danzón|guaguancó|rumba cubana",
 "Colombia y Andes":"vallenato|vallenato clásico|vallenato romántico|vallenato nueva ola|cumbia|cumbia colombiana|cumbia villera|cumbia peruana|chicha|champeta|porro|bullerengue|mapalé|carranga|bambuco|pasillo|joropo|música llanera|música andina|huayno|tonada|sanjuanito|música del pacífico|currulao|guabina|música popular colombiana|música carrilera",
 "Caribe y reggae":"reggae|roots reggae|dancehall|dub|ska|rocksteady|reggaeton|soca|calypso|zouk|kompa|cadence|bouyon|chutney|ragga|mento|gwo ka|punta|garifuna|souk",
@@ -99,3 +102,397 @@ const CARTAGENA_REFERENCES=[
  ["Sra. Arepa Radio","6iGAm4cV/sra-arepa-radio","Arepa"],
  ["Tropicana Cartagena","-K015O8r/tropicana-cartagena","Tropicana"]
 ].map(([name,path,query])=>({name,source:"ARadio",url:"https://aradio.org/es/stations/"+path,query,city:"Cartagena",countrycode:"CO"}));
+
+
+// Selecciones dinámicas, con objetivos de cobertura por estilo (no son cifras inventadas de emisoras).
+const MUSIC_COLLECTIONS=[
+  {
+    "id": "blu",
+    "label": "Blu Radio Colombia",
+    "description": "Información y noticias · Colombia",
+    "quota": 6,
+    "queries": [
+      {
+        "name": "Blu Radio",
+        "countrycode": "CO"
+      },
+      {
+        "name": "BluRadio",
+        "countrycode": "CO"
+      }
+    ],
+    "links": [
+      [
+        "Blu Radio · sitio oficial",
+        "https://www.bluradio.com/"
+      ]
+    ]
+  },
+  {
+    "id": "jibara",
+    "label": "Música jíbara",
+    "description": "Folclor puertorriqueño, cuatro, décimas y aguinaldos",
+    "quota": 12,
+    "queries": [
+      {
+        "name": "jibaro"
+      },
+      {
+        "name": "jibara"
+      },
+      {
+        "name": "jíbaro"
+      },
+      {
+        "name": "jíbara"
+      },
+      {
+        "tag": "jibaro"
+      },
+      {
+        "tag": "jibara"
+      },
+      {
+        "tag": "música jíbara"
+      },
+      {
+        "tag": "musica jibara"
+      },
+      {
+        "tag": "puerto rican folk"
+      },
+      {
+        "tag": "aguinaldos"
+      }
+    ],
+    "links": [
+      [
+        "Jibaro Radio · ficha",
+        "https://mytuner-radio.com/es/emisora/jibaro-radio-489829/"
+      ],
+      [
+        "La Onda Jíbara · ficha",
+        "https://www.colombia.com/radio/la-onda-jibara-puerto-rico-6527"
+      ]
+    ]
+  },
+  {
+    "id": "son",
+    "label": "Son cubano",
+    "description": "Son tradicional, son montuno y música de raíz",
+    "quota": 25,
+    "queries": [
+      {
+        "tag": "son cubano"
+      },
+      {
+        "name": "son cubano"
+      },
+      {
+        "tag": "son montuno"
+      },
+      {
+        "tag": "cuban son"
+      },
+      {
+        "tag": "son"
+      },
+      {
+        "tag": "traditional cuban music"
+      }
+    ],
+    "links": [
+      [
+        "CubanFlow · Son cubano",
+        "https://cubanflow.com/son-cubano-radio"
+      ]
+    ]
+  },
+  {
+    "id": "cubana",
+    "label": "Música cubana",
+    "description": "Timba, rumba, mambo, bolero y música de Cuba",
+    "quota": 45,
+    "queries": [
+      {
+        "tag": "cuban music"
+      },
+      {
+        "tag": "musica cubana"
+      },
+      {
+        "tag": "música cubana"
+      },
+      {
+        "tag": "cuban"
+      },
+      {
+        "tag": "timba"
+      },
+      {
+        "tag": "rumba cubana"
+      },
+      {
+        "tag": "mambo"
+      },
+      {
+        "countrycode": "CU",
+        "tag": "music"
+      },
+      {
+        "countrycode": "CU",
+        "tag": "musica"
+      }
+    ],
+    "links": [
+      [
+        "Radio Cadena Habana · ficha",
+        "https://www.emisoras.net/es/cuba/cadena-habana"
+      ]
+    ]
+  },
+  {
+    "id": "salsa",
+    "label": "Salsa",
+    "description": "Salsa clásica, romántica, dura y caleña",
+    "quota": 105,
+    "queries": [
+      {
+        "tag": "salsa"
+      },
+      {
+        "tag": "salsa romantica"
+      },
+      {
+        "tag": "salsa clásica"
+      },
+      {
+        "tag": "salsa dura"
+      },
+      {
+        "tag": "salsa colombiana"
+      },
+      {
+        "tag": "salsa brava"
+      }
+    ]
+  },
+  {
+    "id": "merengue",
+    "label": "Merengue",
+    "description": "Merengue clásico, típico, dominicano y urbano",
+    "quota": 55,
+    "queries": [
+      {
+        "tag": "merengue"
+      },
+      {
+        "name": "merengue"
+      },
+      {
+        "tag": "merengue tipico"
+      },
+      {
+        "tag": "merengue típico"
+      },
+      {
+        "tag": "merengue dominicano"
+      }
+    ]
+  },
+  {
+    "id": "italia",
+    "label": "Música italiana",
+    "description": "Canzone, pop italiano y emisoras musicales de Italia",
+    "quota": 65,
+    "queries": [
+      {
+        "tag": "italian music"
+      },
+      {
+        "tag": "musica italiana"
+      },
+      {
+        "tag": "italian pop"
+      },
+      {
+        "tag": "italo disco"
+      },
+      {
+        "countrycode": "IT",
+        "tag": "pop"
+      },
+      {
+        "countrycode": "IT",
+        "tag": "music"
+      }
+    ]
+  },
+  {
+    "id": "francia",
+    "label": "Música francesa",
+    "description": "Chanson, variété y emisoras musicales de Francia",
+    "quota": 65,
+    "queries": [
+      {
+        "tag": "french music"
+      },
+      {
+        "tag": "chanson"
+      },
+      {
+        "tag": "chanson française"
+      },
+      {
+        "tag": "french pop"
+      },
+      {
+        "countrycode": "FR",
+        "tag": "pop"
+      },
+      {
+        "countrycode": "FR",
+        "tag": "music"
+      }
+    ]
+  },
+  {
+    "id": "japon",
+    "label": "Música japonesa",
+    "description": "J-pop, J-rock, anime y radios musicales de Japón",
+    "quota": 55,
+    "queries": [
+      {
+        "tag": "japanese music"
+      },
+      {
+        "tag": "j-pop"
+      },
+      {
+        "tag": "jpop"
+      },
+      {
+        "tag": "anime"
+      },
+      {
+        "tag": "j-rock"
+      },
+      {
+        "tag": "enka"
+      },
+      {
+        "countrycode": "JP",
+        "tag": "music"
+      }
+    ]
+  },
+  {
+    "id": "alemania",
+    "label": "Música alemana",
+    "description": "Deutschpop, schlager, volksmusik y radios musicales alemanas",
+    "quota": 65,
+    "queries": [
+      {
+        "tag": "german music"
+      },
+      {
+        "tag": "schlager"
+      },
+      {
+        "tag": "deutschpop"
+      },
+      {
+        "tag": "volksmusik"
+      },
+      {
+        "countrycode": "DE",
+        "tag": "pop"
+      },
+      {
+        "countrycode": "DE",
+        "tag": "musik"
+      }
+    ]
+  },
+  {
+    "id": "electronica",
+    "label": "Electrónica",
+    "description": "Techno, house, trance, ambient y EDM",
+    "quota": 110,
+    "queries": [
+      {
+        "tag": "electronic"
+      },
+      {
+        "tag": "techno"
+      },
+      {
+        "tag": "house"
+      },
+      {
+        "tag": "trance"
+      },
+      {
+        "tag": "electronica"
+      },
+      {
+        "tag": "ambient"
+      }
+    ]
+  },
+  {
+    "id": "dance",
+    "label": "Dance",
+    "description": "Dance, eurodance, club, disco y dance pop",
+    "quota": 95,
+    "queries": [
+      {
+        "tag": "dance"
+      },
+      {
+        "tag": "eurodance"
+      },
+      {
+        "tag": "dance pop"
+      },
+      {
+        "tag": "club"
+      },
+      {
+        "tag": "edm"
+      },
+      {
+        "tag": "disco"
+      }
+    ]
+  },
+  {
+    "id": "tropical",
+    "label": "Más ritmos latinos",
+    "description": "Bachata, vallenato, cumbia, champeta, boleros y tropical",
+    "quota": 85,
+    "queries": [
+      {
+        "tag": "bachata"
+      },
+      {
+        "tag": "vallenato"
+      },
+      {
+        "tag": "cumbia"
+      },
+      {
+        "tag": "champeta"
+      },
+      {
+        "tag": "bolero"
+      },
+      {
+        "tag": "tropical"
+      },
+      {
+        "tag": "latin music"
+      }
+    ]
+  }
+];

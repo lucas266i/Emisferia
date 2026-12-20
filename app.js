@@ -59,14 +59,14 @@ function updateGenreList(){
 }
 function init(){
  opt($('continent'),'Todos los continentes',Object.keys(GEOGRAPHY));geoOptions();opt($('category'),'Todas las categorías',genres.map(g=>g.category));updateGenreList();updateLanguageList();
- $('sourceShortcut').onclick=()=>start('sources');
+ $('sourceShortcut').onclick=()=>start('sources');$('collectionShortcut').onclick=()=>{start('collections');document.querySelector('.workspace').scrollIntoView({behavior:'smooth',block:'start'})};
  for(const [label,tag] of QUICK){let b=el('button','pill',label);b.dataset.genre=tag;b.onclick=()=>chooseGenre(tag);$('quickGenres').append(b)}
  $('continent').onchange=()=>{$('region').value='';$('country').value='';geoOptions();loadCities()};
  $('region').onchange=()=>{$('country').value='';geoOptions();loadCities()};$('country').onchange=loadCities;
  $('category').onchange=()=>{$('genre').value='';updateGenreList()};
  $('apply').onclick=()=>start('explore');$('searchForm').onsubmit=e=>{e.preventDefault();start('explore')};
  for(const id of ['city','genre','language'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')start('explore')});
- $('reset').onclick=()=>{resetFilters();start('explore')};$('sort').onchange=()=>activeView==='favorites'||activeView==='history'?renderLocal(activeView):start(activeView==='popular'?'popular':'explore');
+ $('reset').onclick=()=>{resetFilters();start('explore')};$('sort').onchange=()=>activeView==='collections'?renderCollectionResults():activeView==='favorites'||activeView==='history'?renderLocal(activeView):start(activeView==='popular'?'popular':'explore');
  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{const view=b.dataset.view;if(view==='popular'){resetFilters();$('sort').value='clicktrend'}start(view)});
  document.querySelector('.brand').onclick=e=>{e.preventDefault();resetFilters();$('sort').value='votes';start('explore');window.scrollTo({top:0,behavior:'smooth'})};
  $('more').onclick=loadMore;$('shuffle').onclick=()=>{if(results.length)playStation(results[Math.floor(Math.random()*results.length)]);else toast('No hay emisoras para reproducir.')};
@@ -99,7 +99,7 @@ function resetFilters(){
 }
 function chooseGenre(tag){$('category').value='';updateGenreList();$('genre').value=tag;$('q').value='';start('explore');document.querySelector('.workspace').scrollIntoView({behavior:'smooth',block:'start'})}
 function setView(view){activeView=view;document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);b.setAttribute('aria-pressed',b.dataset.view===view)});
- $('genrePanel').hidden=view!=='genres';$('languagePanel').hidden=view!=='languages';$('sourcePanel').hidden=view!=='sources';$('localReferences').hidden=true;
+ $('collectionPanel').hidden=view!=='collections';$('genrePanel').hidden=view!=='genres';$('languagePanel').hidden=view!=='languages';$('sourcePanel').hidden=view!=='sources';$('localReferences').hidden=true;
  $('grid').hidden=['genres','languages','sources'].includes(view);document.querySelector('.sortbox').hidden=['genres','languages','sources'].includes(view);$('notice').hidden=true;$('more').hidden=true;}
 function showNotice(message){$('notice').hidden=!message;$('notice').className='notice';$('notice').textContent=message||''}
 function filters(){
@@ -123,7 +123,8 @@ function sortRows(a,b,sort){return sort==='name'?a.name.localeCompare(b.name,'es
 function empty(main,sub){const e=el('div','empty');e.append(el('strong','',main),el('p','',sub));$('grid').replaceChildren(e)}
 function skeleton(){ $('grid').replaceChildren(...Array.from({length:9},()=>el('div','skeleton')))}
 function start(view){
- session?.controller.abort();generation++;loading=false;setView(view);results=[];
+ session?.controller.abort();collectionController?.abort();collectionController=null;generation++;loading=false;setView(view);results=[];
+ if(view==='collections'){renderCollections();return}
  if(view==='genres'){renderGenres();return}
  if(view==='languages'){renderLanguages();return}
  if(view==='sources'){renderSources();return}
@@ -307,4 +308,89 @@ function renderGeographicReferences(f){
  }else if(city){const item=COLOMBIA_CITIES.find(x=>norm(x[0])===city);if(item){const hint=el('section','ref-section');hint.append(el('h3','',item[0]+' · directorio local'),externalLink('Consultar ARadio',item[1]));box.append(hint);box.hidden=false}}
  else{const hint=el('section','ref-section');hint.append(el('h3','','Colombia · otras fuentes'));const actions=el('div','city-buttons');actions.append(externalLink('ARadio','https://aradio.org/es/countries/colombia'),externalLink('GeoRadios','https://georadios.com/es/paises/colombia/'),externalLink('World Radio Map','https://worldradiomap.com/co/'));hint.append(actions);box.append(hint);box.hidden=false}
 }
+let collectionController=null,collectionData=null,collectionActive='all',collectionDone=0;
+const COLLECTION_TARGET=500;
+function collectionUnique(rows){
+ const ids=new Set(),streams=new Set();
+ return rows.filter(st=>{const id=keyFor(st),stream=safe(st.url_resolved,true)||safe(st.url,true);if(!id||!stream||ids.has(id)||streams.has(stream))return false;ids.add(id);streams.add(stream);return true});
+}
+async function fetchCollection(group,signal){
+ const pages=[];let failures=0;
+ // Query distinct subgenres as well as the main genre. Retain extra candidates for
+ // global deduplication and compensate for rare genres without inventing stations.
+ for(const query of group.queries){
+  if(signal.aborted)throw new DOMException('Cancelado','AbortError');
+  try{
+   const rows=await api('stations/search',{hidebroken:true,is_https:true,order:'votes',reverse:true,limit:Math.min(220,Math.max(40,group.quota*2)),...query,...(query.tag?{tagExact:true}:{})},signal);
+   if(!Array.isArray(rows))throw Error('Respuesta no válida');
+   pages.push(collectionUnique(rows.map(normalize)));
+  }catch(e){if(signal.aborted)throw e;failures++}
+  if(pages.length>=3&&collectionUnique(pages.flat()).length>=group.quota*2)break;
+ }
+ // Interleave subgenres so a large general tag cannot crowd out specific styles.
+ const candidates=[];
+ for(let i=0;i<Math.max(0,...pages.map(p=>p.length));i++)for(const page of pages)if(page[i])candidates.push(page[i]);
+ return {group,candidates:collectionUnique(candidates),failures};
+}
+function allocateCollections(entries){
+ const ids=new Set(),streams=new Set();
+ const byGroup={};const all=[];
+ const uniqueAdd=(st,group)=>{const key=keyFor(st),stream=safe(st.url_resolved,true)||safe(st.url,true);if(!key||!stream||ids.has(key)||streams.has(stream))return false;ids.add(key);streams.add(stream);all.push(st);byGroup[group.id].push(st);return true};
+ const queues=entries.map(entry=>({group:entry.group,rows:[...entry.candidates],index:0}));
+ for(const {group} of queues)byGroup[group.id]=[];
+ for(const q of queues){
+  while(q.index<q.rows.length&&byGroup[q.group.id].length<q.group.quota)uniqueAdd(q.rows[q.index++],q.group);
+ }
+ // Fill any gaps from real, relevant signals already returned by the searches.
+ let advanced=true;
+ while(all.length<COLLECTION_TARGET&&advanced){advanced=false;for(const q of queues){while(q.index<q.rows.length){advanced=true;if(uniqueAdd(q.rows[q.index++],q.group))break}if(all.length>=COLLECTION_TARGET)break}}
+ return {byGroup,all,failures:entries.reduce((n,e)=>n+e.failures,0)};
+}
+function collectionTiles(data){
+ const panel=$('collectionPanel');panel.className='collection-panel';panel.replaceChildren();
+ panel.append(el('h3','','Estilos y radios destacadas'));
+ const meta=el('p','collection-meta',data?'Selecciona una colección para ver sus emisoras. Cada señal aparece una sola vez en estas selecciones.':'Buscando señales HTTPS publicadas por Radio Browser; cada estilo se consulta por separado.');
+ panel.append(meta);
+ if(!data){const progress=el('progress','collection-progress');progress.id='collectionProgress';progress.max=MUSIC_COLLECTIONS.length;progress.value=collectionDone;panel.append(progress)}
+ const grid=el('div','collection-grid');
+ for(const group of [{id:'all',label:'Todas las selecciones',description:'Todas las señales únicas'},...MUSIC_COLLECTIONS]){
+  const rows=group.id==='all'?data?.all:data?.byGroup[group.id];
+  const b=el('button','collection-tile'+(collectionActive===group.id?' active':''));b.dataset.collection=group.id;b.setAttribute('aria-pressed',String(collectionActive===group.id));b.title=group.description;
+  b.append(el('strong','',group.label),el('span','',data?(rows.length+' emisoras'):'Consultando…'));
+  b.onclick=()=>{collectionActive=group.id;if(collectionData)renderCollectionResults();else collectionTiles(null)};grid.append(b);
+ }
+ panel.append(grid);
+ const selected=MUSIC_COLLECTIONS.find(g=>g.id===collectionActive);
+ const refs=selected?selected.links||[]:MUSIC_COLLECTIONS.flatMap(g=>g.links||[]);
+ if(refs.length){const box=el('div','collection-links');box.append(el('strong','','Webs y fichas de referencia:'));for(const [label,url] of refs)box.append(externalLink(label,url));panel.append(box)}
+ const actions=el('div','collection-actions');
+ const b=el('button','secondary','Actualizar selecciones');b.disabled=!data;b.onclick=()=>{collectionData=null;start('collections')};
+ actions.append(el('strong','',data?'Radio Browser · recuentos reales, sin fichas externas':'Consultas en curso'),b);panel.append(actions);
+}
+function renderCollectionResults(){
+ if(activeView!=='collections'||!collectionData)return;
+ const group=MUSIC_COLLECTIONS.find(g=>g.id===collectionActive);
+ results=[...(group?collectionData.byGroup[group.id]:collectionData.all)].sort((a,b)=>sortRows(a,b,$('sort').value));
+ $('breadcrumb').textContent='SELECCIONES MUSICALES';$('title').textContent=group?group.label:'Descubre más emisoras por estilo';
+ $('summary').textContent=results.length+' emisoras únicas'+(group?' · '+group.description:' · '+MUSIC_COLLECTIONS.length+' selecciones musicales');
+ collectionTiles(collectionData);
+ if(results.length)renderCards(results);else empty('No hay señales HTTPS en esta selección','Consulta las fichas disponibles o vuelve a actualizar cuando haya más emisoras en el catálogo.');
+ const notes=[];
+ if(collectionData.all.length<COLLECTION_TARGET)notes.push('Se encontraron '+collectionData.all.length+' señales únicas de la meta de '+COLLECTION_TARGET+'.');
+ if(collectionData.failures)notes.push('Algunas consultas fallaron; puedes actualizar.');
+ if(group&&!results.length&&group.links?.length)notes.push('Las fichas externas no se cuentan como transmisiones reproducibles.');
+ showNotice(notes.join(' '));
+}
+async function renderCollections(){
+ $('breadcrumb').textContent='SELECCIONES MUSICALES';$('title').textContent='Descubre más emisoras por estilo';
+ if(collectionData){renderCollectionResults();return}
+ collectionDone=0;collectionTiles(null);skeleton();$('summary').textContent='Consultando '+MUSIC_COLLECTIONS.length+' selecciones…';
+ const controller=new AbortController();collectionController=controller;const signal=controller.signal;const data=new Array(MUSIC_COLLECTIONS.length);let cursor=0;
+ try{
+  await Promise.all(Array.from({length:5},async()=>{while(!signal.aborted){const i=cursor++;if(i>=MUSIC_COLLECTIONS.length)return;data[i]=await fetchCollection(MUSIC_COLLECTIONS[i],signal);if(signal.aborted)return;collectionDone++;if(activeView==='collections'&&collectionController===controller){$('summary').textContent='Consultadas '+collectionDone+' de '+MUSIC_COLLECTIONS.length+' selecciones…';const p=$('collectionProgress');if(p)p.value=collectionDone}}}));
+  if(signal.aborted||activeView!=='collections'||collectionController!==controller)return;
+  collectionData=allocateCollections(data);renderCollectionResults();
+ }catch(e){if(signal.aborted)return;empty('No se pudo cargar la selección','Prueba Actualizar selecciones.');$('summary').textContent='No se pudo completar la consulta';const b=el('button','secondary','Reintentar');b.onclick=()=>start('collections');$('grid').firstElementChild.append(b)}
+}
+
 init();
