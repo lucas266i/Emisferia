@@ -695,8 +695,8 @@ const CARTAGENA_DIRECTORY=[
     "name": "El Sol Cartagena",
     "dial": "102.5 FM",
     "genre": "Salsa y tropical",
-    "homepage": "https://elsol.com.co/",
-    "source": "https://emisorasenvivo.com.co/45-la-mega.html",
+    "homepage": "https://elsol.rcnradio.com/cartagena",
+    "source": "https://aradio.org/es/stations/cWXBZ5xb/el-sol-102-5-fm",
     "aradio": "https://aradio.org/es/stations/cWXBZ5xb/el-sol-102-5-fm",
     "stream": "",
     "streamSource": "",
@@ -728,7 +728,7 @@ const CARTAGENA_DIRECTORY=[
     "dial": "1000 AM",
     "genre": "Noticias y actualidad",
     "homepage": "https://www.lafm.com.co/",
-    "source": "https://emisorasenvivo.com.co/45-la-mega.html",
+    "source": "https://aradio.org/es/stations/8Kk8LLjR/la-fm-cartagena",
     "aradio": "https://aradio.org/es/stations/8Kk8LLjR/la-fm-cartagena",
     "stream": "",
     "streamSource": "",
@@ -746,8 +746,8 @@ const CARTAGENA_DIRECTORY=[
     "homepage": "https://abacolibrosycaferadio.blogspot.com/",
     "source": "https://radios.com.co/abaco-cartagena/",
     "aradio": "https://aradio.org/es/stations/YuibFNET/alr-jazz-radio",
-    "stream": "",
-    "streamSource": "",
+    "stream": "https://radio30.virtualtronics.com:20000/stream",
+    "streamSource": "https://netplayer.net/radio/abaco-libros-y-cafe-radio-41057/listen",
     "aliases": [
       "abaco",
       "alr jazz"
@@ -763,8 +763,8 @@ const CARTAGENA_DIRECTORY=[
     "homepage": "https://dimensionst.com/",
     "source": "https://www.colombia.com/radio/dimension-stereo-100.1-fm-cartagena-1328",
     "aradio": "https://aradio.org/es/stations/QlhTibEP/dimension-estereo",
-    "stream": "",
-    "streamSource": "",
+    "stream": "https://dimensionst-webctgena.radioca.st/stream",
+    "streamSource": "https://netplayer.net/radio/dimension-stereo-61395/listen",
     "aliases": [
       "dimension"
     ],
@@ -779,8 +779,8 @@ const CARTAGENA_DIRECTORY=[
     "homepage": "",
     "source": "https://fmradiotuner.com/es/colombia/bolivar/cartagena/",
     "aradio": "https://aradio.org/es/stations/ZFrI3CJY/radio-esperanza-1140-am",
-    "stream": "",
-    "streamSource": "",
+    "stream": "https://radio35.virtualtronics.com/proxy/radioesperanza?mp=/stream",
+    "streamSource": "https://netplayer.net/radio/radio-esperanza-26944/listen",
     "aliases": [
       "radio esperanza"
     ],
@@ -795,8 +795,8 @@ const CARTAGENA_DIRECTORY=[
     "homepage": "",
     "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
     "aradio": "https://aradio.org/es/stations/EGSHQAyV/radio-mision-celestial-fm-104-1",
-    "stream": "",
-    "streamSource": "",
+    "stream": "https://play12.tikast.com/proxy/misioncelestial?mp=/stream",
+    "streamSource": "https://netplayer.net/es/radio/radio-mision-celestial-47333/listen",
     "aliases": [
       "mision celestial"
     ],
@@ -811,8 +811,8 @@ const CARTAGENA_DIRECTORY=[
     "homepage": "",
     "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
     "aradio": "https://aradio.org/es/stations/ZzEr7Piv/santificate-radio-fm-106-9",
-    "stream": "",
-    "streamSource": "",
+    "stream": "https://radio35.virtualtronics.com:20120/stream",
+    "streamSource": "https://netplayer.net/radio/santificate-radio-25170/listen",
     "aliases": [
       "santificate"
     ],
@@ -827,8 +827,8 @@ const CARTAGENA_DIRECTORY=[
     "homepage": "",
     "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
     "aradio": "https://aradio.org/es/stations/6VQHV0iv/sonido-virtual",
-    "stream": "",
-    "streamSource": "",
+    "stream": "https://sonidovirtual-webctgena.radioca.st/stream",
+    "streamSource": "https://netplayer.net/radio/sonido-virtual-90615/listen",
     "aliases": [
       "sonido virtual"
     ],
@@ -843,8 +843,8 @@ const CARTAGENA_DIRECTORY=[
     "homepage": "",
     "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
     "aradio": "https://aradio.org/es/stations/YY15S4el/cristiana-radio",
-    "stream": "",
-    "streamSource": "",
+    "stream": "https://sonicpanel.streaming10.net/8172/stream",
+    "streamSource": "https://netplayer.net/radio/cristiana-radio-colombia-52976/listen",
     "aliases": [
       "cristiana radio"
     ],
@@ -875,8 +875,8 @@ const CARTAGENA_DIRECTORY=[
     "homepage": "",
     "source": "https://aradio.org/es/stations/6iGAm4cV/sra-arepa-radio",
     "aradio": "https://aradio.org/es/stations/6iGAm4cV/sra-arepa-radio",
-    "stream": "",
-    "streamSource": "",
+    "stream": "https://stream-287.surfernetwork.com/97gyvgz7kyvtv",
+    "streamSource": "https://netplayer.net/radio/sra-arepa-radio-43990/listen",
     "aliases": [
       "arepa"
     ],
@@ -886,13 +886,13 @@ const CARTAGENA_DIRECTORY=[
   {
     "id": "caracol-radio-cartagena",
     "name": "Caracol Radio Cartagena",
-    "dial": "",
+    "dial": "1170 AM",
     "genre": "Noticias, deportes",
-    "homepage": "https://caracol.com.co/",
+    "homepage": "https://caracol.com.co/emisora/cartagena/",
     "source": "https://radioko.com/co/caracol-radio-cartagena/",
     "aradio": "",
-    "stream": "",
-    "streamSource": "",
+    "stream": "https://playerservices.streamtheworld.com/api/livestream-redirect/CR_AM_CARTAGENA.mp3",
+    "streamSource": "https://radioko.com/co/caracol-radio-cartagena/",
     "aliases": [
       "caracol radio"
     ],
@@ -972,8 +972,8 @@ const CARTAGENA_DIRECTORY=[
     "homepage": "https://radioautenticacartagena.web.app/",
     "source": "https://fmradiotuner.com/es/emisora/hjap-1330-am-cartagena/",
     "aradio": "",
-    "stream": "",
-    "streamSource": "",
+    "stream": "https://stream.zeno.fm/aug2x2v0sy8uv",
+    "streamSource": "https://netplayer.net/radio/radio-autentica-cartagena-1330-am-19289/listen",
     "aliases": [
       "radio autentica",
       "autentica cartagena"
@@ -1018,12 +1018,12 @@ const CARTAGENA_DIRECTORY=[
     "id": "cielo-cartagena",
     "name": "Cielo Cartagena",
     "dial": "103.0 FM (referencia)",
-    "genre": "Música y programación variada",
+    "genre": "Cristiana, gospel",
     "homepage": "",
     "source": "https://fmradiotuner.com/es/emisora/emisora-cielo-cartagena-103-0-bolivar/",
     "aradio": "",
-    "stream": "",
-    "streamSource": "",
+    "stream": "https://stream.zeno.fm/q1hztfgm54zuv",
+    "streamSource": "https://netplayer.net/radio/emisora-cielo-cartagena-103-0-60154/listen",
     "aliases": [
       "cielo cartagena"
     ],
@@ -1045,7 +1045,9 @@ const CARTAGENA_DIRECTORY=[
       "bluradio"
     ],
     "city": "Cartagena",
-    "countrycode": "CO"
+    "countrycode": "CO",
+    "nationalStream": "https://playerservices.streamtheworld.com/api/livestream-redirect/BLURADIO.mp3",
+    "nationalSource": "https://github.com/andresmorat/Emisoras_Colombianas_ATS-ETS2/blob/main/live_streams.sii"
   },
   {
     "id": "colmundo-radio-cartagena",
@@ -1103,8 +1105,8 @@ const CARTAGENA_DIRECTORY=[
     "homepage": "https://zeno.fm/radio/heroica-stereo-cartagena/",
     "source": "https://cuencaradio.org/station/heroica-stereo/",
     "aradio": "",
-    "stream": "",
-    "streamSource": "",
+    "stream": "https://stream.zeno.fm/pgb9v0e3g2zuv",
+    "streamSource": "https://netplayer.net/radio/heroica-stereo-35632/listen",
     "aliases": [
       "heroica stereo"
     ],
@@ -1119,8 +1121,8 @@ const CARTAGENA_DIRECTORY=[
     "homepage": "",
     "source": "https://emisoraenvivo.com/co/voces-stereo-online-cartagena-de-indias",
     "aradio": "",
-    "stream": "",
-    "streamSource": "",
+    "stream": "https://stream.zeno.fm/da066z3ucphvv",
+    "streamSource": "https://netplayer.net/radio/voces-stereo-online-96704/listen",
     "aliases": [
       "voces stereo"
     ],
@@ -1183,8 +1185,8 @@ const CARTAGENA_DIRECTORY=[
     "homepage": "",
     "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
     "aradio": "",
-    "stream": "",
-    "streamSource": "",
+    "stream": "https://streampanel.online/8499/stream",
+    "streamSource": "https://netplayer.net/radio/jg-radio-88829/listen",
     "aliases": [
       "jg radio"
     ],
@@ -1228,12 +1230,12 @@ const CARTAGENA_DIRECTORY=[
     "id": "mapa-radio-cartagena",
     "name": "Mapa Radio Cartagena",
     "dial": "Online",
-    "genre": "Radio por internet",
+    "genre": "Música, noticias, deportes",
     "homepage": "",
     "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
     "aradio": "",
-    "stream": "",
-    "streamSource": "",
+    "stream": "https://stream.zeno.fm/myeuug3neg0uv",
+    "streamSource": "https://netplayer.net/radio/mapa-radio-cartagena-89165/listen",
     "aliases": [
       "mapa radio"
     ],
@@ -1260,9 +1262,9 @@ const CARTAGENA_DIRECTORY=[
     "id": "vision-radio",
     "name": "Visión Radio",
     "dial": "Online",
-    "genre": "Radio por internet",
+    "genre": "Deportes, noticias",
     "homepage": "",
-    "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
+    "source": "https://www.colombia.com/radio/vision-radio-cartagena-5113",
     "aradio": "",
     "stream": "",
     "streamSource": "",
@@ -1292,12 +1294,12 @@ const CARTAGENA_DIRECTORY=[
     "id": "la-fantastica-96-5",
     "name": "La Fantástica 96.5",
     "dial": "96.5 FM (referencia)",
-    "genre": "Radio por internet",
+    "genre": "Salsa, merengue, vallenato",
     "homepage": "",
     "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
     "aradio": "",
-    "stream": "",
-    "streamSource": "",
+    "stream": "https://radiohd3.streaminghd.co:8078/stream",
+    "streamSource": "https://netplayer.net/radio/la-fantastica-radio-43432/listen",
     "aliases": [
       "la fantastica"
     ],
@@ -1345,8 +1347,8 @@ const CARTAGENA_DIRECTORY=[
     "homepage": "",
     "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
     "aradio": "",
-    "stream": "",
-    "streamSource": "",
+    "stream": "https://stream.zeno.fm/b53kvuaadkhvv",
+    "streamSource": "https://netplayer.net/radio/radio-elohim-69280/listen",
     "aliases": [
       "radio elohim"
     ],
@@ -1356,13 +1358,13 @@ const CARTAGENA_DIRECTORY=[
   {
     "id": "voz-de-fe",
     "name": "Voz de Fe",
-    "dial": "Online",
+    "dial": "104.7 FM",
     "genre": "Cristiana",
     "homepage": "",
     "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
     "aradio": "",
-    "stream": "",
-    "streamSource": "",
+    "stream": "https://stream.zeno.fm/krw9drdqwchvv",
+    "streamSource": "https://netplayer.net/radio/emisora-cristiana-voz-de-fe-104-7-fm-72530/listen",
     "aliases": [
       "voz de fe"
     ],

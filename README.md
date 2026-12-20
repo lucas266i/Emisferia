@@ -42,3 +42,10 @@ Seis fichas editoriales independientes de Radio Browser, con especialidad, ubica
 
 ### Cartagena de Indias (4.3)
 Directorio editorial de 47 fichas de Cartagena, incluidas las 17 referencias anteriores de ARadio. Usa señales HTTPS publicadas, consultas de Radio Browser por ciudad/nombre y acceso a las fuentes externas cuando no hay una señal directa. Las frecuencias con posibles discrepancias se indican como referencia. No se usa una señal nacional sustituta para identificar una transmisión local.
+
+### v4.4 · Reproducción en Cartagena
+
+- 23 fichas con transmisión HTTPS publicada (incluidas las de versiones anteriores), con referencias a la fuente del audio. Se mantienen las 47 fichas originales.
+- Las restantes ofrecen «Buscar y escuchar»: consulta el catálogo por nombre y alias, sin salir de Emisferia. Solo acepta coincidencias con evidencia de procedencia de Cartagena o nombres singulares de Bolívar. Cuando no existe señal segura, lo informa sin simular reproducción.
+- Blu Radio ofrece además la señal nacional expresamente identificada, sin sustituir su ficha local.
+- Una señal publicada no garantiza que esté en línea en el momento de la reproducción.

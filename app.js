@@ -123,7 +123,7 @@ function sortRows(a,b,sort){return sort==='name'?a.name.localeCompare(b.name,'es
 function empty(main,sub){const e=el('div','empty');e.append(el('strong','',main),el('p','',sub));$('grid').replaceChildren(e)}
 function skeleton(){ $('grid').replaceChildren(...Array.from({length:9},()=>el('div','skeleton')))}
 function start(view){
- session?.controller.abort();collectionController?.abort();collectionController=null;cartagenaController?.abort();cartagenaController=null;generation++;loading=false;setView(view);results=[];
+ session?.controller.abort();collectionController?.abort();collectionController=null;cartagenaController?.abort();cartagenaController=null;cartagenaLookup?.abort();cartagenaLookup=null;generation++;loading=false;setView(view);results=[];
  if(view==='collections'){renderCollections();return}
  if(view==='cartagena'){renderCartagena();return}
  if(view==='genres'){renderGenres();return}
@@ -416,17 +416,56 @@ async function renderCollections(){
  }catch(e){if(signal.aborted)return;empty('No se pudo cargar la selección','Prueba Actualizar selecciones.');$('summary').textContent='No se pudo completar la consulta';const b=el('button','secondary','Reintentar');b.onclick=()=>start('collections');$('grid').firstElementChild.append(b)}
 }
 
-let cartagenaController=null,cartagenaCache=null,cartagenaQuery='',cartagenaMode='all';
-function ctgLocal(st){return st.countrycode==='CO'&&(norm(st.state).includes('cartagena')||norm(st.name).includes('cartagena'))&&!norm(st.name).includes('senal nacional')}
+let cartagenaController=null,cartagenaCache=null,cartagenaQuery='',cartagenaMode='all',cartagenaLookup=null;
+function ctgLocal(st){return st.countrycode==='CO'&&(norm(st.state).includes('cartagena')||norm(st.name).includes('cartagena')||norm(st.homepage).includes('/cartagena'))&&!/senal nacional|national feed/.test(norm(st.name))}
+function ctgAlias(ref,st){
+ const name=' '+norm(st.name).replace(/[^a-z0-9]+/g,' ').trim()+' ';
+ return ref.aliases.some(term=>name.includes(' '+norm(term).replace(/[^a-z0-9]+/g,' ').trim()+' '));
+}
+const CTG_UNIQUE_IDS=new Set(['abaco-libros-y-cafe-alr-jazz-radio','dimension-estereo','radio-mision-celestial','santificate-radio','sonido-virtual','sra-arepa-radio','udec-radio','cartagena-stereo','champeta-cartagena-radio','cielo-cartagena','la-cartagenera-on-line','heroica-stereo','voces-stereo-online','la-efectiva-de-cartagena','la-40-radio-cartagena','jg-radio','saborvirtual','mapa-radio-cartagena','la-voz-14-online','lunazulestereo']);
 function ctgMatch(ref,rows){
- return rows.find(s=>ctgLocal(s)&&ref.aliases.some(term=>norm(s.name).includes(norm(term))));
+ return rows.find(st=>{
+  if(st.countrycode!=='CO'||!/https:\/\//.test(st.url_resolved||'')&&!/https:\/\//.test(st.url||'')||/senal nacional|national feed/.test(norm(st.name))||!ctgAlias(ref,st))return false;
+  if(ctgLocal(st))return true;
+  if(!CTG_UNIQUE_IDS.has(ref.id)||!norm(st.state).includes('bolivar'))return false;
+  return ref.aliases.some(term=>{
+   const name=norm(st.name).replace(/\b(fm|am|online|colombia|bolivar)\b/g,' ').replace(/\d+(?:[.,]\d+)?/g,' ').replace(/[^a-z]+/g,' ').trim();
+   const alias=norm(term).replace(/\b(online|fm|am)\b/g,' ').replace(/[^a-z]+/g,' ').trim();
+   return alias.length>=4&&(name===alias||name===alias+' radio'||name==='radio '+alias||name===alias+' stereo'||name===alias+' estereo');
+  });
+ });
 }
 function ctgEntry(ref,rows){
  const match=ctgMatch(ref,rows);
- // Prefer the published city-specific signal when available, preserving API alternatives.
  if(ref.stream)return normalize({name:ref.name,countrycode:'CO',country:'Colombia',state:'Cartagena',tags:ref.genre,language:'spanish',homepage:ref.homepage||ref.source,url:ref.stream,url_resolved:ref.stream,codec:/\.mp3(?:$|\?)/i.test(ref.stream)?'MP3':''});
  if(match)return {...match,name:ref.name,state:'Cartagena',homepage:ref.homepage||match.homepage||ref.source};
  return null;
+}
+function ctgNational(ref){
+ return ref.nationalStream?normalize({name:ref.name.replace(/ Cartagena$/,'')+' · señal nacional',countrycode:'CO',country:'Colombia',state:'Señal nacional',tags:ref.genre,language:'spanish',homepage:ref.homepage||ref.source,url:ref.nationalStream,url_resolved:ref.nationalStream}):null;
+}
+async function ctgSearchAndPlay(ref,button,status){
+ if(cartagenaLookup)cartagenaLookup.abort();
+ const controller=new AbortController();cartagenaLookup=controller;const timeout=setTimeout(()=>controller.abort(),14000);
+ button.disabled=true;button.textContent='Buscando señal…';status.textContent='Consultando señales HTTPS de la emisora…';
+ const params={countrycode:'CO',hidebroken:true,is_https:true,order:'votes',reverse:true,limit:100};
+ const names=[...new Set([ref.name, ...ref.aliases])].slice(0,3);
+ try{
+  const responses=await Promise.allSettled(names.map(name=>api('stations/search',{...params,name},controller.signal)));
+  if(controller.signal.aborted||cartagenaLookup!==controller||activeView!=='cartagena')return;
+  const rows=collectionUnique(responses.flatMap(r=>r.status==='fulfilled'&&Array.isArray(r.value)?r.value.map(normalize):[]));
+  const match=ctgMatch(ref,rows);
+  if(match){
+   cartagenaCache={rows:collectionUnique([...(cartagenaCache?.rows||[]),match]),failures:cartagenaCache?.failures||0};
+   drawCartagena(cartagenaCache);if(activeView==='cartagena')playStation(ctgEntry(ref,cartagenaCache.rows));
+  }else{
+   status.textContent=responses.every(r=>r.status==='rejected')?'Catálogo no disponible · reintenta o consulta la ficha.':'No se encontró una señal HTTPS local · consulta la web o ficha.';
+   toast(status.textContent);
+  }
+ }finally{
+  clearTimeout(timeout);if(cartagenaLookup===controller){cartagenaLookup=null;if(button.isConnected){button.disabled=false;button.textContent='▶ Buscar y escuchar';if(controller.signal.aborted)status.textContent='Búsqueda interrumpida · vuelve a intentar.'}}
+  else if(button.isConnected){button.disabled=false;button.textContent='▶ Buscar y escuchar';status.textContent='Búsqueda cancelada · vuelve a intentar.'}
+ }
 }
 function drawCartagena(data,waiting=false){
  if(activeView!=='cartagena')return;
@@ -434,12 +473,12 @@ function drawCartagena(data,waiting=false){
  const rows=data?.rows||[];
  const entries=CARTAGENA_DIRECTORY.map(ref=>({ref,station:ctgEntry(ref,rows)}));
  const consumed=new Set(entries.map(({ref})=>ctgMatch(ref,rows)).filter(Boolean).map(keyFor));
- const extras=rows.filter(st=>!consumed.has(keyFor(st))&&!CARTAGENA_DIRECTORY.some(ref=>ref.aliases.some(term=>norm(st.name).includes(norm(term)))));
+ const extras=rows.filter(st=>ctgLocal(st)&&!consumed.has(keyFor(st))&&!CARTAGENA_DIRECTORY.some(ref=>ctgAlias(ref,st)));
  const streams=collectionUnique(entries.map(x=>x.station).filter(Boolean).concat(extras));
  results=streams;
  $('breadcrumb').textContent='COLOMBIA › BOLÍVAR › CARTAGENA';
  $('title').textContent='Emisoras de Cartagena de Indias';
- $('summary').textContent=CARTAGENA_DIRECTORY.length+' emisoras registradas · '+streams.length+' señales HTTPS disponibles para intentar reproducir'+(waiting?' · buscando más…':'');
+ $('summary').textContent=CARTAGENA_DIRECTORY.length+' emisoras registradas · '+entries.filter(e=>e.station).length+' con señal HTTPS · '+entries.filter(e=>!e.station).length+' para buscar' +(extras.length?' · '+extras.length+' adicionales':'')+(waiting?' · buscando más…':'');
  const controls=el('div','ctg-controls'),search=el('input','catalog-search');search.type='search';search.placeholder='Buscar emisora, frecuencia o género…';search.setAttribute('aria-label','Buscar emisora en Cartagena');search.value=cartagenaQuery;
  const mode=el('select');mode.setAttribute('aria-label','Filtrar señales');mode.append(new Option('Todas las emisoras','all'),new Option('Con señal directa','play'),new Option('Pendientes de señal directa','pending'));mode.value=cartagenaMode;
  const refresh=el('button','secondary','Actualizar señales');refresh.disabled=waiting;refresh.onclick=()=>{cartagenaCache=null;start('cartagena')};controls.append(search,mode,refresh);panel.append(controls);
@@ -454,11 +493,15 @@ function drawCartagena(data,waiting=false){
    if(station)card.dataset.key=keyFor(station);
    card.append(el('strong','',ref.name),el('small','',[ref.dial,ref.city].filter(Boolean).join(' · ')),el('p','ctg-genre',ref.genre));
    const actions=el('div','ref-actions');
-   if(station){const b=el('button','play','▶ Escuchar');b.onclick=()=>playStation(station);actions.append(b)}
+   const signalStatus=el('small','ctg-signal-status',station?(ref.stream?'Señal HTTPS publicada':'Señal de Radio Browser'):'Señal local pendiente de confirmar');signalStatus.setAttribute('aria-live','polite');
+   if(station){const b=el('button','play','▶ Escuchar');b.onclick=()=>{cartagenaLookup?.abort();playStation(station)};actions.append(b)}
+   else{const b=el('button','play','▶ Buscar y escuchar');b.title='Buscar una transmisión HTTPS de '+ref.name;b.onclick=()=>ctgSearchAndPlay(ref,b,signalStatus);actions.append(b);
+    const national=ctgNational(ref);if(national){const n=el('button','secondary','▶ Señal nacional');n.title='Escuchar la señal nacional, no la programación local';n.onclick=()=>{cartagenaLookup?.abort();playStation(national)};actions.append(n)}}
+   if(ref.streamSource&&ref.streamSource!==ref.source)actions.append(externalLink('Fuente audio',ref.streamSource));
    if(ref.homepage)actions.append(externalLink('Web',ref.homepage));
    actions.append(externalLink('Ficha',ref.source));
    if(ref.aradio&&ref.aradio!==ref.source)actions.append(externalLink('ARadio',ref.aradio));
-   card.append(actions,el('small','',station?(ref.stream?'Señal directa publicada':'Señal de Radio Browser'):'Señal HTTPS pendiente · consulta la ficha'));
+   card.append(actions,signalStatus);
    list.append(card);n++;
   }
   if(cartagenaMode!=='pending')for(const st of extras){
@@ -477,11 +520,11 @@ async function renderCartagena(){
  if(cartagenaCache){drawCartagena(cartagenaCache);return}
  const controller=new AbortController();cartagenaController=controller;const signal=controller.signal;
  drawCartagena(null,true);
- const queries=[{state:'Cartagena'},{name:'Cartagena'}];
+ const queries=[{state:'Cartagena'},{name:'Cartagena'},{state:'Bolívar'},{state:'Bolivar'}];
  const responses=await Promise.allSettled(queries.map(q=>api('stations/search',{...q,countrycode:'CO',hidebroken:true,is_https:true,order:'votes',reverse:true,limit:200},signal)));
  if(signal.aborted||cartagenaController!==controller||activeView!=='cartagena')return;
- const rows=collectionUnique(responses.flatMap(r=>r.status==='fulfilled'&&Array.isArray(r.value)?r.value.map(normalize).filter(ctgLocal):[]));
- cartagenaCache={rows,failures:responses.filter(r=>r.status==='rejected'||!Array.isArray(r.value)).length};drawCartagena(cartagenaCache);
+ const rows=collectionUnique(responses.flatMap(r=>r.status==='fulfilled'&&Array.isArray(r.value)?r.value.map(normalize).filter(st=>ctgLocal(st)||CARTAGENA_DIRECTORY.some(ref=>ctgMatch(ref,[st]))):[]));
+ cartagenaCache={rows:collectionUnique([...(cartagenaCache?.rows||[]),...rows]),failures:responses.filter(r=>r.status==='rejected'||!Array.isArray(r.value)).length};drawCartagena(cartagenaCache);
 }
 
 init();
