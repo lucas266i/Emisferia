@@ -39,3 +39,6 @@ La sección Selecciones +500 reúne resultados musicales de Radio Browser por ca
 
 ### Registro de folclor puertorriqueño (4.1)
 Seis fichas editoriales independientes de Radio Browser, con especialidad, ubicación, web y ficha de origen. Las señales directas publicadas por fuentes externas tienen disponibilidad variable y no se suman al recuento de la API. Los programas de música jíbara se distinguen de emisoras especializadas.
+
+### Cartagena de Indias (4.3)
+Directorio editorial de 47 fichas de Cartagena, incluidas las 17 referencias anteriores de ARadio. Usa señales HTTPS publicadas, consultas de Radio Browser por ciudad/nombre y acceso a las fuentes externas cuando no hay una señal directa. Las frecuencias con posibles discrepancias se indican como referencia. No se usa una señal nacional sustituta para identificar una transmisión local.

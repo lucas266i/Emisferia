@@ -605,3 +605,768 @@ const JIBARA_DIRECTORY=[
     "tags": "folclor,programación variada"
   }
 ];
+
+
+// Registro editorial de Cartagena. Las señales no verificadas en vivo se marcan como publicadas o pendientes.
+const CARTAGENA_DIRECTORY=[
+  {
+    "id": "olimpica-stereo-cartagena",
+    "name": "Olímpica Stereo Cartagena",
+    "dial": "90.5 FM",
+    "genre": "Salsa, vallenato, champeta y tropical",
+    "homepage": "https://olimpicastereo.com.co/ciudades/cartagena",
+    "source": "https://www.colombia.com/radio/olimpica-stereo-90.5-fm-cartagena-9",
+    "aradio": "https://aradio.org/es/stations/iMPHmxuO/olimpica-stereo-fm-90-5",
+    "stream": "https://playerservices.streamtheworld.com/api/livestream-redirect/OLP_CARTAGENA.mp3",
+    "streamSource": "https://github.com/andresmorat/Emisoras_Colombianas_ATS-ETS2/blob/main/live_streams.sii",
+    "aliases": [
+      "olimpica",
+      "olimpica stereo"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "la-reina-cartagena",
+    "name": "La Reina Cartagena",
+    "dial": "95.5 FM",
+    "genre": "Vallenato",
+    "homepage": "https://lareinadelvallenato.co/ciudades/cartagena",
+    "source": "https://www.colombia.com/radio/la-reina-95.5-fm-cartagena-29",
+    "aradio": "https://aradio.org/es/stations/ViMhtAK2/la-reina",
+    "stream": "https://playerservices.streamtheworld.com/api/livestream-redirect/RNA_CARTAGENA.mp3",
+    "streamSource": "https://github.com/andresmorat/Emisoras_Colombianas_ATS-ETS2/blob/main/live_streams.sii",
+    "aliases": [
+      "la reina"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "radio-tiempo-cartagena",
+    "name": "Radio Tiempo Cartagena",
+    "dial": "88.5 FM",
+    "genre": "Baladas, pop y románticas",
+    "homepage": "https://radiotiempo.co/",
+    "source": "https://colombia.obiradio.com/radio/radio-tiempo-cartagena",
+    "aradio": "https://aradio.org/es/stations/yN1beXeL/radio-tiempo-fm-88-5",
+    "stream": "https://playerservices.streamtheworld.com/api/livestream-redirect/RT_CARTAGENA.mp3",
+    "streamSource": "https://github.com/andresmorat/Emisoras_Colombianas_ATS-ETS2/blob/main/live_streams.sii",
+    "aliases": [
+      "radio tiempo"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "tropicana-cartagena",
+    "name": "Tropicana Cartagena",
+    "dial": "97.5 FM",
+    "genre": "Salsa y tropical",
+    "homepage": "https://tropicanafm.com/",
+    "source": "https://github.com/andresmorat/Emisoras_Colombianas_ATS-ETS2/blob/main/live_streams.sii",
+    "aradio": "https://aradio.org/es/stations/-K015O8r/tropicana-cartagena",
+    "stream": "https://playerservices.streamtheworld.com/api/livestream-redirect/TR_CARTAGENA.mp3",
+    "streamSource": "https://github.com/andresmorat/Emisoras_Colombianas_ATS-ETS2/blob/main/live_streams.sii",
+    "aliases": [
+      "tropicana"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "la-mega-cartagena",
+    "name": "La Mega Cartagena",
+    "dial": "94.5 FM",
+    "genre": "Urbano, pop y reguetón",
+    "homepage": "https://lamega.com.co/",
+    "source": "https://emisorasenvivo.com.co/45-la-mega.html",
+    "aradio": "https://aradio.org/es/stations/dYUIyv6O/la-mega-fm-94-5",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "la mega"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "el-sol-cartagena",
+    "name": "El Sol Cartagena",
+    "dial": "102.5 FM",
+    "genre": "Salsa y tropical",
+    "homepage": "https://elsol.com.co/",
+    "source": "https://emisorasenvivo.com.co/45-la-mega.html",
+    "aradio": "https://aradio.org/es/stations/cWXBZ5xb/el-sol-102-5-fm",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "el sol"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "alerta-cartagena",
+    "name": "Alerta Cartagena",
+    "dial": "1270 AM",
+    "genre": "Noticias locales, popular y crossover",
+    "homepage": "https://www.rcnradio.com/radios/alerta-cartagena",
+    "source": "https://www.colombia.com/radio/alerta-cartagena-1270-am-cartagena-3425",
+    "aradio": "https://aradio.org/es/stations/OhBFZtlB/alerta-cartagena-am-1270",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "alerta cartagena"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "la-fm-cartagena",
+    "name": "La FM Cartagena",
+    "dial": "1000 AM",
+    "genre": "Noticias y actualidad",
+    "homepage": "https://www.lafm.com.co/",
+    "source": "https://emisorasenvivo.com.co/45-la-mega.html",
+    "aradio": "https://aradio.org/es/stations/8Kk8LLjR/la-fm-cartagena",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "la fm"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "abaco-libros-y-cafe-alr-jazz-radio",
+    "name": "Ábaco Libros y Café / ALR Jazz Radio",
+    "dial": "Online",
+    "genre": "Jazz, blues, bossa nova",
+    "homepage": "https://abacolibrosycaferadio.blogspot.com/",
+    "source": "https://radios.com.co/abaco-cartagena/",
+    "aradio": "https://aradio.org/es/stations/YuibFNET/alr-jazz-radio",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "abaco",
+      "alr jazz"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "dimension-estereo",
+    "name": "Dimensión Estéreo",
+    "dial": "100.1 FM (referencia)",
+    "genre": "Cultura, champeta y comunitaria",
+    "homepage": "https://dimensionst.com/",
+    "source": "https://www.colombia.com/radio/dimension-stereo-100.1-fm-cartagena-1328",
+    "aradio": "https://aradio.org/es/stations/QlhTibEP/dimension-estereo",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "dimension"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "radio-esperanza-cartagena",
+    "name": "Radio Esperanza Cartagena",
+    "dial": "1140 AM",
+    "genre": "Cristiana, espiritual",
+    "homepage": "",
+    "source": "https://fmradiotuner.com/es/colombia/bolivar/cartagena/",
+    "aradio": "https://aradio.org/es/stations/ZFrI3CJY/radio-esperanza-1140-am",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "radio esperanza"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "radio-mision-celestial",
+    "name": "Radio Misión Celestial",
+    "dial": "104.1 FM (referencia)",
+    "genre": "Cristiana",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
+    "aradio": "https://aradio.org/es/stations/EGSHQAyV/radio-mision-celestial-fm-104-1",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "mision celestial"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "santificate-radio",
+    "name": "Santifícate Radio",
+    "dial": "106.9 FM (referencia)",
+    "genre": "Cristiana",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
+    "aradio": "https://aradio.org/es/stations/ZzEr7Piv/santificate-radio-fm-106-9",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "santificate"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "sonido-virtual",
+    "name": "Sonido Virtual",
+    "dial": "Online",
+    "genre": "Música variada",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
+    "aradio": "https://aradio.org/es/stations/6VQHV0iv/sonido-virtual",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "sonido virtual"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "cristiana-radio",
+    "name": "Cristiana Radio",
+    "dial": "Online",
+    "genre": "Cristiana",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
+    "aradio": "https://aradio.org/es/stations/YY15S4el/cristiana-radio",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "cristiana radio"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "emisora-la-voz-de-dios",
+    "name": "Emisora La Voz de Dios",
+    "dial": "Online",
+    "genre": "Cristiana",
+    "homepage": "",
+    "source": "https://aradio.org/es/stations/wVOybsIC/emisora-la-voz-de-dios",
+    "aradio": "https://aradio.org/es/stations/wVOybsIC/emisora-la-voz-de-dios",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "voz de dios"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "sra-arepa-radio",
+    "name": "Sra. Arepa Radio",
+    "dial": "Online",
+    "genre": "Radio por internet",
+    "homepage": "",
+    "source": "https://aradio.org/es/stations/6iGAm4cV/sra-arepa-radio",
+    "aradio": "https://aradio.org/es/stations/6iGAm4cV/sra-arepa-radio",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "arepa"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "caracol-radio-cartagena",
+    "name": "Caracol Radio Cartagena",
+    "dial": "",
+    "genre": "Noticias, deportes",
+    "homepage": "https://caracol.com.co/",
+    "source": "https://radioko.com/co/caracol-radio-cartagena/",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "caracol radio"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "radio-minuto-de-dios-cartagena",
+    "name": "Radio Minuto de Dios Cartagena",
+    "dial": "89.5 FM",
+    "genre": "Cristiana y cultura",
+    "homepage": "https://radiominutodedios.com/",
+    "source": "https://fmradiotuner.com/es/colombia/bolivar/cartagena/",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "minuto de dios"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "radio-policia-nacional-cartagena",
+    "name": "Radio Policía Nacional Cartagena",
+    "dial": "106.0 FM",
+    "genre": "Información ciudadana, tropical",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/policia-nacional-106.0-fm-cartagena-3291",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "policia nacional",
+      "radio policia"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "udec-radio",
+    "name": "UdeC Radio",
+    "dial": "99.5 FM",
+    "genre": "Universitaria, cultura y música",
+    "homepage": "https://udecradio.co/",
+    "source": "https://www.colombia.com/radio/udec-radio-99.5-fm-cartagena-579",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "udec"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "radionica-cartagena",
+    "name": "Radiónica Cartagena",
+    "dial": "91.1 FM",
+    "genre": "Rock, alternativa y cultura",
+    "homepage": "https://www.radionica.rocks/",
+    "source": "https://fmradiotuner.com/es/colombia/bolivar/cartagena/",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "radionica"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "radio-autentica-cartagena",
+    "name": "Radio Auténtica Cartagena",
+    "dial": "1330 AM",
+    "genre": "Cristiana, gospel",
+    "homepage": "https://radioautenticacartagena.web.app/",
+    "source": "https://fmradiotuner.com/es/emisora/hjap-1330-am-cartagena/",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "radio autentica",
+      "autentica cartagena"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "cartagena-stereo",
+    "name": "Cartagena Stereo",
+    "dial": "101.6 FM (referencia)",
+    "genre": "Caribe, noticias y deportes",
+    "homepage": "http://www.cartagenastereo.com/",
+    "source": "https://www.emisorascolombianas.co/cartagena-stereo",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "rcs. cartagena stereo",
+      "cartagena stereo"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "champeta-cartagena-radio",
+    "name": "Champeta Cartagena Radio",
+    "dial": "Online",
+    "genre": "Champeta y ritmos caribeños",
+    "homepage": "https://champetacartagena.com.co/",
+    "source": "https://radioko.com/co/champeta-cartagena-radio/",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "champeta cartagena"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "cielo-cartagena",
+    "name": "Cielo Cartagena",
+    "dial": "103.0 FM (referencia)",
+    "genre": "Música y programación variada",
+    "homepage": "",
+    "source": "https://fmradiotuner.com/es/emisora/emisora-cielo-cartagena-103-0-bolivar/",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "cielo cartagena"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "blu-radio-cartagena",
+    "name": "Blu Radio Cartagena",
+    "dial": "1090 AM",
+    "genre": "Noticias y opinión",
+    "homepage": "https://www.bluradio.com/",
+    "source": "https://fmradiotuner.com/es/colombia/bolivar/cartagena/",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "blu radio",
+      "bluradio"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "colmundo-radio-cartagena",
+    "name": "Colmundo Radio Cartagena",
+    "dial": "620 AM",
+    "genre": "Radio hablada y música",
+    "homepage": "",
+    "source": "https://fmradiotuner.com/es/colombia/bolivar/cartagena/",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "colmundo"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "emisora-fuentes",
+    "name": "Emisora Fuentes",
+    "dial": "",
+    "genre": "Boleros, noticias y deportes",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/emisora-fuentes-cartagena-6226",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "emisora fuentes"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "la-cartagenera-on-line",
+    "name": "La Cartagenera On Line",
+    "dial": "Online",
+    "genre": "Cultura y talento cartagenero",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/la-cartagenera-on-line-cartagena-5299",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "la cartagenera"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "heroica-stereo",
+    "name": "Heroica Stereo",
+    "dial": "Online",
+    "genre": "Música variada y noticias",
+    "homepage": "https://zeno.fm/radio/heroica-stereo-cartagena/",
+    "source": "https://cuencaradio.org/station/heroica-stereo/",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "heroica stereo"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "voces-stereo-online",
+    "name": "Voces Stereo Online",
+    "dial": "96.7 FM (referencia)",
+    "genre": "Salsa, champeta y crossover",
+    "homepage": "",
+    "source": "https://emisoraenvivo.com/co/voces-stereo-online-cartagena-de-indias",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "voces stereo"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "la-efectiva-de-cartagena",
+    "name": "La Efectiva de Cartagena",
+    "dial": "Online",
+    "genre": "Radio por internet",
+    "homepage": "",
+    "source": "https://fmradiotuner.com/es/colombia/bolivar/cartagena/",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "la efectiva"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "uncion-radio",
+    "name": "Unción Radio",
+    "dial": "Online",
+    "genre": "Música cristiana",
+    "homepage": "",
+    "source": "https://radios.im/colombia/uncion-radio",
+    "aradio": "",
+    "stream": "https://radio35.virtualtronics.com/proxy/uncionradio?mp=/stream",
+    "streamSource": "https://radios.im/colombia/uncion-radio",
+    "aliases": [
+      "uncion radio"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "la-40-radio-cartagena",
+    "name": "La 40 Radio Cartagena",
+    "dial": "Online",
+    "genre": "Música variada",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "la 40 radio"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "jg-radio",
+    "name": "JG Radio",
+    "dial": "Online",
+    "genre": "Radio por internet",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "jg radio"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "saborvirtual",
+    "name": "Saborvirtual",
+    "dial": "Online",
+    "genre": "Radio por internet",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "saborvirtual",
+      "sabor virtual"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "caribe-online",
+    "name": "Caribe Online",
+    "dial": "Online",
+    "genre": "Radio por internet",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "caribe online"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "mapa-radio-cartagena",
+    "name": "Mapa Radio Cartagena",
+    "dial": "Online",
+    "genre": "Radio por internet",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "mapa radio"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "la-voz-14-online",
+    "name": "La Voz 14 Online",
+    "dial": "Online",
+    "genre": "Radio por internet",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "la voz 14"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "vision-radio",
+    "name": "Visión Radio",
+    "dial": "Online",
+    "genre": "Radio por internet",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "vision radio"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "eden-radio",
+    "name": "Edén Radio",
+    "dial": "Online",
+    "genre": "Radio por internet",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "eden radio"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "la-fantastica-96-5",
+    "name": "La Fantástica 96.5",
+    "dial": "96.5 FM (referencia)",
+    "genre": "Radio por internet",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "la fantastica"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "lunazulestereo",
+    "name": "Lunazulestereo",
+    "dial": "Online",
+    "genre": "Radio por internet",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "lunazulestereo",
+      "luna azul"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "radio-tabernaculo-de-dios",
+    "name": "Radio Tabernáculo de Dios",
+    "dial": "Online",
+    "genre": "Cristiana",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "tabernaculo de dios"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "radio-elohim",
+    "name": "Radio Elohim",
+    "dial": "Online",
+    "genre": "Radio por internet",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "radio elohim"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  },
+  {
+    "id": "voz-de-fe",
+    "name": "Voz de Fe",
+    "dial": "Online",
+    "genre": "Cristiana",
+    "homepage": "",
+    "source": "https://www.colombia.com/radio/emisoras-cartagena-c5",
+    "aradio": "",
+    "stream": "",
+    "streamSource": "",
+    "aliases": [
+      "voz de fe"
+    ],
+    "city": "Cartagena",
+    "countrycode": "CO"
+  }
+];

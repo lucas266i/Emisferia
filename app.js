@@ -59,7 +59,7 @@ function updateGenreList(){
 }
 function init(){
  opt($('continent'),'Todos los continentes',Object.keys(GEOGRAPHY));geoOptions();opt($('category'),'Todas las categorías',genres.map(g=>g.category));updateGenreList();updateLanguageList();
- $('sourceShortcut').onclick=()=>start('sources');$('collectionShortcut').onclick=()=>{start('collections');document.querySelector('.workspace').scrollIntoView({behavior:'smooth',block:'start'})};
+ $('cartagenaShortcut').onclick=()=>{cartagenaQuery='';cartagenaMode='all';start('cartagena');document.querySelector('.workspace').scrollIntoView({behavior:'smooth',block:'start'})};$('sourceShortcut').onclick=()=>start('sources');$('collectionShortcut').onclick=()=>{start('collections');document.querySelector('.workspace').scrollIntoView({behavior:'smooth',block:'start'})};
  for(const [label,tag] of QUICK){let b=el('button','pill',label);b.dataset.genre=tag;b.onclick=()=>chooseGenre(tag);$('quickGenres').append(b)}
  $('continent').onchange=()=>{$('region').value='';$('country').value='';geoOptions();loadCities()};
  $('region').onchange=()=>{$('country').value='';geoOptions();loadCities()};$('country').onchange=loadCities;
@@ -98,9 +98,9 @@ function resetFilters(){
  $('secure').checked=true;geoOptions();updateGenreList();$('cityList').replaceChildren();cityController?.abort();
 }
 function chooseGenre(tag){$('category').value='';updateGenreList();$('genre').value=tag;$('q').value='';start('explore');document.querySelector('.workspace').scrollIntoView({behavior:'smooth',block:'start'})}
-function setView(view){activeView=view;document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);b.setAttribute('aria-pressed',b.dataset.view===view)});
+function setView(view){activeView=view;$('cartagenaPanel').hidden=view!=='cartagena';document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);b.setAttribute('aria-pressed',b.dataset.view===view)});
  $('collectionPanel').hidden=view!=='collections';$('genrePanel').hidden=view!=='genres';$('languagePanel').hidden=view!=='languages';$('sourcePanel').hidden=view!=='sources';$('localReferences').hidden=true;
- $('grid').hidden=['genres','languages','sources'].includes(view);document.querySelector('.sortbox').hidden=['genres','languages','sources'].includes(view);$('notice').hidden=true;$('more').hidden=true;}
+ $('grid').hidden=['genres','languages','sources','cartagena'].includes(view);document.querySelector('.sortbox').hidden=['genres','languages','sources','cartagena'].includes(view);$('notice').hidden=true;$('more').hidden=true;}
 function showNotice(message){$('notice').hidden=!message;$('notice').className='notice';$('notice').textContent=message||''}
 function filters(){
  const f={name:$('q').value.trim(),continent:$('continent').value,region:$('region').value,country:$('country').value,city:$('city').value.trim(),tag:alias($('genre').value),category:$('category').value,language:languageValue($('language').value),bitrate:$('quality').value,secure:$('secure').checked,sort:$('sort').value};
@@ -123,8 +123,9 @@ function sortRows(a,b,sort){return sort==='name'?a.name.localeCompare(b.name,'es
 function empty(main,sub){const e=el('div','empty');e.append(el('strong','',main),el('p','',sub));$('grid').replaceChildren(e)}
 function skeleton(){ $('grid').replaceChildren(...Array.from({length:9},()=>el('div','skeleton')))}
 function start(view){
- session?.controller.abort();collectionController?.abort();collectionController=null;generation++;loading=false;setView(view);results=[];
+ session?.controller.abort();collectionController?.abort();collectionController=null;cartagenaController?.abort();cartagenaController=null;generation++;loading=false;setView(view);results=[];
  if(view==='collections'){renderCollections();return}
+ if(view==='cartagena'){renderCartagena();return}
  if(view==='genres'){renderGenres();return}
  if(view==='languages'){renderLanguages();return}
  if(view==='sources'){renderSources();return}
@@ -211,7 +212,7 @@ let toastTimer;function toast(message){clearTimeout(toastTimer);$('toast').textC
 const audio=$('audio');
 function stopSource(){if(hls){hls.destroy();hls=null}audio.pause();audio.removeAttribute('src');audio.load()}
 function updatePlaybackUI(){const playing=current&&!audio.paused;const key=current&&keyFor(current);$('playPause').textContent=playing?'Ⅱ':'▶';$('playPause').disabled=!current;
- document.querySelectorAll('.card').forEach(card=>{const p=card.querySelector('.play');const isCurrent=card.dataset.key===key;card.classList.toggle('playing',!!(isCurrent&&playing));if(p)p.textContent=isCurrent&&playing?'Ⅱ Pausar':'▶ Escuchar'})}
+ document.querySelectorAll('.card,.cartagena-station[data-key]').forEach(card=>{const p=card.querySelector('.play');const isCurrent=card.dataset.key===key;card.classList.toggle('playing',!!(isCurrent&&playing));if(p)p.textContent=isCurrent&&playing?'Ⅱ Pausar':'▶ Escuchar'})}
 function recordHistory(st){history=[st,...history.filter(x=>keyFor(x)!==keyFor(st))].slice(0,100);store('emisferia-history-v1',history)}
 let hlsLoader;
 function getHls(){if(window.Hls)return Promise.resolve(window.Hls);if(!hlsLoader)hlsLoader=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js';script.onload=()=>resolve(window.Hls);script.onerror=()=>{hlsLoader=null;script.remove();reject(Error('HLS no disponible'))};document.head.append(script)});return hlsLoader}
@@ -280,7 +281,7 @@ function citySection(){
  const box=el('div','ref-grid');
  for(const [city,link] of COLOMBIA_CITIES){
   const card=el('div','ref-card');card.append(el('strong','',city));
-  const actions=el('div','ref-actions'),b=el('button','play','Ver radios');b.onclick=()=>focusColombia(city);actions.append(b,externalLink('ARadio',link));card.append(actions);box.append(card);
+  const actions=el('div','ref-actions'),b=el('button','play','Ver radios');b.onclick=()=>city==='Cartagena'?start('cartagena'):focusColombia(city);actions.append(b,externalLink('ARadio',link));card.append(actions);box.append(card);
  }
  section.append(box);return section;
 }
@@ -302,7 +303,8 @@ function renderGeographicReferences(f){
  const box=$('localReferences');box.replaceChildren();box.hidden=true;
  if(f.country!=='CO')return;
  const city=norm(f.city);
- if(city==='cartagena'){
+ if(city==='cartagena'||city==='cartagena de indias'){
+  const open=el('button','secondary','Ver directorio completo de Cartagena');open.onclick=()=>start('cartagena');box.append(open);box.hidden=false;
   const refs=CARTAGENA_REFERENCES.filter(r=>!f.name||norm(r.name).includes(norm(f.name))||norm(r.query).includes(norm(f.name)));
   if(refs.length){box.append(referenceSection(refs));box.hidden=false}
  }else if(city){const item=COLOMBIA_CITIES.find(x=>norm(x[0])===city);if(item){const hint=el('section','ref-section');hint.append(el('h3','',item[0]+' · directorio local'),externalLink('Consultar ARadio',item[1]));box.append(hint);box.hidden=false}}
@@ -412,6 +414,74 @@ async function renderCollections(){
   if(signal.aborted||activeView!=='collections'||collectionController!==controller)return;
   collectionData=allocateCollections(data);renderCollectionResults();
  }catch(e){if(signal.aborted)return;empty('No se pudo cargar la selección','Prueba Actualizar selecciones.');$('summary').textContent='No se pudo completar la consulta';const b=el('button','secondary','Reintentar');b.onclick=()=>start('collections');$('grid').firstElementChild.append(b)}
+}
+
+let cartagenaController=null,cartagenaCache=null,cartagenaQuery='',cartagenaMode='all';
+function ctgLocal(st){return st.countrycode==='CO'&&(norm(st.state).includes('cartagena')||norm(st.name).includes('cartagena'))&&!norm(st.name).includes('senal nacional')}
+function ctgMatch(ref,rows){
+ return rows.find(s=>ctgLocal(s)&&ref.aliases.some(term=>norm(s.name).includes(norm(term))));
+}
+function ctgEntry(ref,rows){
+ const match=ctgMatch(ref,rows);
+ // Prefer the published city-specific signal when available, preserving API alternatives.
+ if(ref.stream)return normalize({name:ref.name,countrycode:'CO',country:'Colombia',state:'Cartagena',tags:ref.genre,language:'spanish',homepage:ref.homepage||ref.source,url:ref.stream,url_resolved:ref.stream,codec:/\.mp3(?:$|\?)/i.test(ref.stream)?'MP3':''});
+ if(match)return {...match,name:ref.name,state:'Cartagena',homepage:ref.homepage||match.homepage||ref.source};
+ return null;
+}
+function drawCartagena(data,waiting=false){
+ if(activeView!=='cartagena')return;
+ const panel=$('cartagenaPanel');panel.className='collection-panel';panel.replaceChildren();
+ const rows=data?.rows||[];
+ const entries=CARTAGENA_DIRECTORY.map(ref=>({ref,station:ctgEntry(ref,rows)}));
+ const consumed=new Set(entries.map(({ref})=>ctgMatch(ref,rows)).filter(Boolean).map(keyFor));
+ const extras=rows.filter(st=>!consumed.has(keyFor(st))&&!CARTAGENA_DIRECTORY.some(ref=>ref.aliases.some(term=>norm(st.name).includes(norm(term)))));
+ const streams=collectionUnique(entries.map(x=>x.station).filter(Boolean).concat(extras));
+ results=streams;
+ $('breadcrumb').textContent='COLOMBIA › BOLÍVAR › CARTAGENA';
+ $('title').textContent='Emisoras de Cartagena de Indias';
+ $('summary').textContent=CARTAGENA_DIRECTORY.length+' emisoras registradas · '+streams.length+' señales HTTPS disponibles para intentar reproducir'+(waiting?' · buscando más…':'');
+ const controls=el('div','ctg-controls'),search=el('input','catalog-search');search.type='search';search.placeholder='Buscar emisora, frecuencia o género…';search.setAttribute('aria-label','Buscar emisora en Cartagena');search.value=cartagenaQuery;
+ const mode=el('select');mode.setAttribute('aria-label','Filtrar señales');mode.append(new Option('Todas las emisoras','all'),new Option('Con señal directa','play'),new Option('Pendientes de señal directa','pending'));mode.value=cartagenaMode;
+ const refresh=el('button','secondary','Actualizar señales');refresh.disabled=waiting;refresh.onclick=()=>{cartagenaCache=null;start('cartagena')};controls.append(search,mode,refresh);panel.append(controls);
+ const list=el('div','ref-grid ctg-grid');const status=el('p','collection-meta');panel.append(status,list);
+ function draw(){
+  list.replaceChildren();let n=0;
+  const q=norm(cartagenaQuery);
+  for(const {ref,station} of entries){
+   if(q&&!norm([ref.name,ref.dial,ref.genre].join(' ')).includes(q))continue;
+   if(cartagenaMode==='play'&&!station||cartagenaMode==='pending'&&station)continue;
+   const card=el('article','ref-card cartagena-station');card.dataset.cartagena=ref.id;
+   if(station)card.dataset.key=keyFor(station);
+   card.append(el('strong','',ref.name),el('small','',[ref.dial,ref.city].filter(Boolean).join(' · ')),el('p','ctg-genre',ref.genre));
+   const actions=el('div','ref-actions');
+   if(station){const b=el('button','play','▶ Escuchar');b.onclick=()=>playStation(station);actions.append(b)}
+   if(ref.homepage)actions.append(externalLink('Web',ref.homepage));
+   actions.append(externalLink('Ficha',ref.source));
+   if(ref.aradio&&ref.aradio!==ref.source)actions.append(externalLink('ARadio',ref.aradio));
+   card.append(actions,el('small','',station?(ref.stream?'Señal directa publicada':'Señal de Radio Browser'):'Señal HTTPS pendiente · consulta la ficha'));
+   list.append(card);n++;
+  }
+  if(cartagenaMode!=='pending')for(const st of extras){
+   if(q&&!norm([st.name,st.tags].join(' ')).includes(q))continue;
+   const card=el('article','ref-card cartagena-station');card.dataset.key=keyFor(st);card.append(el('strong','',st.name),el('small','','Cartagena · Radio Browser'),el('p','ctg-genre',st.tags||'Radio en línea'));
+   const actions=el('div','ref-actions'),b=el('button','play','▶ Escuchar');b.onclick=()=>playStation(st);actions.append(b);if(st.homepage)actions.append(externalLink('Web',st.homepage));card.append(actions);list.append(card);n++;
+  }
+  status.textContent=n+' fichas visibles · '+(waiting?'consultando Radio Browser…':'las señales pueden variar según la emisora.');
+  if(!n)list.append(el('div','empty','No hay coincidencias con este filtro.'));
+  updatePlaybackUI();
+ }
+ search.oninput=()=>{cartagenaQuery=search.value;draw()};mode.onchange=()=>{cartagenaMode=mode.value;draw()};draw();
+ if(data?.failures)showNotice('Algunas consultas automáticas no respondieron. Las fichas registradas siguen disponibles.');
+}
+async function renderCartagena(){
+ if(cartagenaCache){drawCartagena(cartagenaCache);return}
+ const controller=new AbortController();cartagenaController=controller;const signal=controller.signal;
+ drawCartagena(null,true);
+ const queries=[{state:'Cartagena'},{name:'Cartagena'}];
+ const responses=await Promise.allSettled(queries.map(q=>api('stations/search',{...q,countrycode:'CO',hidebroken:true,is_https:true,order:'votes',reverse:true,limit:200},signal)));
+ if(signal.aborted||cartagenaController!==controller||activeView!=='cartagena')return;
+ const rows=collectionUnique(responses.flatMap(r=>r.status==='fulfilled'&&Array.isArray(r.value)?r.value.map(normalize).filter(ctgLocal):[]));
+ cartagenaCache={rows,failures:responses.filter(r=>r.status==='rejected'||!Array.isArray(r.value)).length};drawCartagena(cartagenaCache);
 }
 
 init();
