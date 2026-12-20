@@ -1,0 +1,308 @@
+"use strict";
+const $=id=>document.getElementById(id);
+const names=new Intl.DisplayNames(['es'],{type:'region'});
+const GEO=Object.entries(GEOGRAPHY).flatMap(([continent,regions])=>Object.entries(regions).flatMap(([region,codes])=>codes.split(' ').map(code=>({code,continent,region,name:names.of(code)})))).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+const genres=Object.entries(GENRES).map(([category,list])=>({category,tags:list.split('|')}));
+const genreNames=new Set(genres.flatMap(g=>g.tags));
+const languageEN=new Intl.DisplayNames(['en'],{type:'language',fallback:'none'});
+const languageES=new Intl.DisplayNames(['es'],{type:'language',fallback:'none'});
+const languageMeta=new Map();
+const languageDisplay=new Map();
+for(const [category,codes] of Object.entries(LANGUAGE_GROUPS)){
+ for(const code of codes.split(' ')){
+  const en=languageEN.of(code),es=languageES.of(code);if(!en||!es)continue;
+  const value=en.toLowerCase();if(!languageMeta.has(value))languageMeta.set(value,{name:value,label:es,category,count:null});
+  languageDisplay.set(value,es);
+ }
+}
+for(const [name,label] of LANGUAGE_EXTRAS){if(!languageMeta.has(name))languageMeta.set(name,{name,label,category:'Lenguas y variantes adicionales',count:null});languageDisplay.set(name,label)}
+
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const aliases={electronica:'electronic',clasica:'classical',noticias:'news',espanol:'spanish',ingles:'english',portugues:'portuguese',frances:'french',aleman:'german',italiano:'italian'};
+const alias=s=>Object.prototype.hasOwnProperty.call(aliases,norm(s))?aliases[norm(s)]:s.trim();
+function languageValue(s){const n=norm(s);if(!n)return '';for(const row of languageMeta.values())if(norm(row.label)===n||norm(row.name)===n)return row.name;return alias(s)}
+function languageLabel(s){return languageDisplay.get(norm(s))||languageMeta.get(norm(s))?.label||s}
+const safe=(s,https=false)=>{try{const u=new URL(s);return (https?u.protocol==='https:':['http:','https:'].includes(u.protocol))?u.href:''}catch{return ''}};
+const flag=code=>/^[A-Z]{2}$/.test(code||'')?String.fromCodePoint(...Array.from(code).map(c=>127397+c.charCodeAt(0))):'🌐';
+function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
+function store(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
+let favorites=read('emisferia-favorites-v1',[]),history=read('emisferia-history-v1',[]);
+if(!Array.isArray(favorites)) favorites=[]; if(!Array.isArray(history)) history=[];
+let activeView='explore',results=[],session=null,generation=0,loading=false,current=null,hls=null,playGeneration=0,sequence=[];let apiIndex=0;
+const ENDPOINTS=['https://de1.api.radio-browser.info','https://nl1.api.radio-browser.info','https://at1.api.radio-browser.info','https://all.api.radio-browser.info'];
+async function api(path,params={},signal){
+ let error;
+ for(let i=0;i<ENDPOINTS.length;i++){
+  if(signal?.aborted)throw new DOMException('Cancelado','AbortError');
+  const idx=(apiIndex+i)%ENDPOINTS.length; const attempt=new AbortController();
+  const cancel=()=>attempt.abort(); signal?.addEventListener('abort',cancel,{once:true});const timer=setTimeout(cancel,8500);
+  try{const u=new URL('/json/'+path,ENDPOINTS[idx]);for(const [k,v] of Object.entries(params))if(v!==''&&v!=null)u.searchParams.set(k,String(v));
+   const response=await fetch(u,{signal:attempt.signal,cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();apiIndex=idx;return data;
+  }catch(e){error=e;if(signal?.aborted)throw e}finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel)}
+ }
+ throw error||Error('Catálogo no disponible');
+}
+function el(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x}
+function opt(select,placeholder,values,keep=true){
+ const selected=keep?select.value:'';select.replaceChildren(new Option(placeholder,''));
+ for(const item of values){const [label,value]=Array.isArray(item)?item:[item,item];select.add(new Option(label,value))}
+ if([...select.options].some(o=>o.value===selected))select.value=selected;
+}
+function geoOptions(){
+ const cont=$('continent').value;const sub=$('region').value;
+ opt($('region'),'Todas las regiones',cont?Object.keys(GEOGRAPHY[cont]):Object.entries(GEOGRAPHY).flatMap(([c,o])=>Object.keys(o).map(r=>[c+' · '+r,r])));
+ const region=$('region').value;opt($('country'),'Todos los países',GEO.filter(g=>(!cont||g.continent===cont)&&(!region||g.region===region)).map(g=>[flag(g.code)+' '+g.name,g.code]));
+}
+function updateGenreList(){
+ const cat=$('category').value, items=cat?genres.find(g=>g.category===cat)?.tags||[]:[...genreNames].sort((a,b)=>a.localeCompare(b,'es'));
+ $('genreList').replaceChildren(...items.map(tag=>new Option(tag,tag)));
+}
+function init(){
+ opt($('continent'),'Todos los continentes',Object.keys(GEOGRAPHY));geoOptions();opt($('category'),'Todas las categorías',genres.map(g=>g.category));updateGenreList();updateLanguageList();
+ $('sourceShortcut').onclick=()=>start('sources');
+ for(const [label,tag] of QUICK){let b=el('button','pill',label);b.dataset.genre=tag;b.onclick=()=>chooseGenre(tag);$('quickGenres').append(b)}
+ $('continent').onchange=()=>{$('region').value='';$('country').value='';geoOptions();loadCities()};
+ $('region').onchange=()=>{$('country').value='';geoOptions();loadCities()};$('country').onchange=loadCities;
+ $('category').onchange=()=>{$('genre').value='';updateGenreList()};
+ $('apply').onclick=()=>start('explore');$('searchForm').onsubmit=e=>{e.preventDefault();start('explore')};
+ for(const id of ['city','genre','language'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')start('explore')});
+ $('reset').onclick=()=>{resetFilters();start('explore')};$('sort').onchange=()=>activeView==='favorites'||activeView==='history'?renderLocal(activeView):start(activeView==='popular'?'popular':'explore');
+ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{const view=b.dataset.view;if(view==='popular'){resetFilters();$('sort').value='clicktrend'}start(view)});
+ document.querySelector('.brand').onclick=e=>{e.preventDefault();resetFilters();$('sort').value='votes';start('explore');window.scrollTo({top:0,behavior:'smooth'})};
+ $('more').onclick=loadMore;$('shuffle').onclick=()=>{if(results.length)playStation(results[Math.floor(Math.random()*results.length)]);else toast('No hay emisoras para reproducir.')};
+ $('theme').onclick=()=>{document.body.classList.toggle('light');store('emisferia-light',document.body.classList.contains('light'));$('theme').textContent=document.body.classList.contains('light')?'☾':'☀'};
+ document.body.classList.toggle('light',read('emisferia-light',false));$('theme').textContent=document.body.classList.contains('light')?'☾':'☀';
+ initPlayer();updateFavCount();start('explore');
+ // Complement the curated taxonomy with tags actually published by the directory.
+ api('tags',{hidebroken:true,order:'stationcount',reverse:true,limit:1200}).then(a=>{if(Array.isArray(a)){for(const t of a)if(t.name&&t.stationcount>0)genreNames.add(t.name);updateGenreList()}}).catch(()=>{});
+ api('languages',{hidebroken:true,order:'stationcount',reverse:true,limit:2000}).then(rows=>{
+  if(!Array.isArray(rows))return;
+  for(const r of rows){const n=norm(r.name);if(!n||!Number(r.stationcount))continue;
+   const item=languageMeta.get(n)||{name:r.name,label:languageLabel(r.name),category:'Otros idiomas del catálogo'};
+   item.name=r.name;item.count=Number(r.stationcount);languageMeta.set(n,item);
+  }
+  updateLanguageList();if(activeView==='languages')renderLanguages();
+ }).catch(()=>{});
+}
+let cityController;
+async function loadCities(){
+ cityController?.abort();cityController=new AbortController();const signal=cityController.signal;
+ $('cityList').replaceChildren();$('city').value='';const country=GEO.find(x=>x.code===$('country').value);if(!country)return;
+ try{const rows=await api('stations/search',{countrycode:country.code,hidebroken:true,limit:1000,order:'votes',reverse:true},signal);
+ if(signal.aborted)return;
+ const states=[...new Set(rows.map(s=>s.state?.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));$('cityList').replaceChildren(...states.map(s=>new Option(s,s)));
+ }catch{}
+}
+function resetFilters(){
+ for(const id of ['q','continent','region','country','city','category','genre','language','quality'])$(id).value='';
+ $('secure').checked=true;geoOptions();updateGenreList();$('cityList').replaceChildren();cityController?.abort();
+}
+function chooseGenre(tag){$('category').value='';updateGenreList();$('genre').value=tag;$('q').value='';start('explore');document.querySelector('.workspace').scrollIntoView({behavior:'smooth',block:'start'})}
+function setView(view){activeView=view;document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);b.setAttribute('aria-pressed',b.dataset.view===view)});
+ $('genrePanel').hidden=view!=='genres';$('languagePanel').hidden=view!=='languages';$('sourcePanel').hidden=view!=='sources';$('localReferences').hidden=true;
+ $('grid').hidden=['genres','languages','sources'].includes(view);document.querySelector('.sortbox').hidden=['genres','languages','sources'].includes(view);$('notice').hidden=true;$('more').hidden=true;}
+function showNotice(message){$('notice').hidden=!message;$('notice').className='notice';$('notice').textContent=message||''}
+function filters(){
+ const f={name:$('q').value.trim(),continent:$('continent').value,region:$('region').value,country:$('country').value,city:$('city').value.trim(),tag:alias($('genre').value),category:$('category').value,language:languageValue($('language').value),bitrate:$('quality').value,secure:$('secure').checked,sort:$('sort').value};
+ return f;
+}
+function queryFor(f,country,offset,limit){
+ return {name:f.name,tag:f.tag,tagExact:f.tag?'true':'',countrycode:country||f.country,state:f.city,language:f.language,languageExact:f.language?'true':'',bitrateMin:f.bitrate,hidebroken:true,is_https:f.secure?true:'',order:f.sort,reverse:f.sort!=='name',offset,limit};
+}
+function description(f){const geo=GEO.find(g=>g.code===f.country);return [f.continent,f.region,geo?.name,f.city,f.tag||f.category,f.name?'"'+f.name+'"':'',languageLabel(f.language)].filter(Boolean).join(' › ')}
+function localFilter(s,f){
+ const g=GEO.find(g=>g.code===s.countrycode);if(f.continent&&g?.continent!==f.continent)return false;if(f.region&&g?.region!==f.region)return false;
+ if(f.country&&s.countrycode!==f.country)return false;
+ if(f.secure&&!safe(s.url_resolved,true)&&!safe(s.url,true))return false;
+ if(f.category&&!f.tag){const group=genres.find(g=>g.category===f.category),tags=(s.tags||'').split(',').map(norm);if(group&&!group.tags.some(t=>tags.includes(norm(t))))return false}
+ return true;
+}
+function normalize(s){return {stationuuid:String(s.stationuuid||''),name:String(s.name||'Emisora sin nombre').trim(),countrycode:String(s.countrycode||'').toUpperCase(),country:String(s.country||''),state:String(s.state||''),tags:String(s.tags||''),language:String(s.language||''),url_resolved:safe(s.url_resolved),url:safe(s.url),homepage:safe(s.homepage),favicon:safe(s.favicon,true),codec:String(s.codec||''),bitrate:Number(s.bitrate)||0,votes:Number(s.votes)||0,clicktrend:Number(s.clicktrend)||0,hls:Number(s.hls)||0,lastcheckok:Number(s.lastcheckok)||0}}
+function keyFor(s){return s.stationuuid||s.url_resolved||s.url}
+function sortRows(a,b,sort){return sort==='name'?a.name.localeCompare(b.name,'es'):sort==='bitrate'?b.bitrate-a.bitrate:sort==='clicktrend'?b.clicktrend-a.clicktrend:b.votes-a.votes}
+function empty(main,sub){const e=el('div','empty');e.append(el('strong','',main),el('p','',sub));$('grid').replaceChildren(e)}
+function skeleton(){ $('grid').replaceChildren(...Array.from({length:9},()=>el('div','skeleton')))}
+function start(view){
+ session?.controller.abort();generation++;loading=false;setView(view);results=[];
+ if(view==='genres'){renderGenres();return}
+ if(view==='languages'){renderLanguages();return}
+ if(view==='sources'){renderSources();return}
+ if(view==='favorites'||view==='history'){renderLocal(view);return}
+ const f=filters(),geo=description(f);
+ renderGeographicReferences(f);
+ $('breadcrumb').textContent=view==='popular'?'TENDENCIAS MUNDIALES':geo||'DIRECTORIO MUNDIAL';
+ $('title').textContent=view==='popular'?'Top 100 · Tendencias':f.tag?'Emisoras de '+f.tag:f.language?'Radio en '+languageLabel(f.language):geo?'Emisoras encontradas':'Emisoras populares';
+ $('summary').textContent='Consultando el catálogo de radios…';
+ document.querySelectorAll('[data-genre]').forEach(b=>b.classList.toggle('selected',b.dataset.genre===f.tag));
+ let codes=f.country?[f.country]:f.continent||f.region?GEO.filter(g=>(!f.continent||g.continent===f.continent)&&(!f.region||g.region===f.region)).map(g=>g.code):[''];
+ session={id:generation,controller:new AbortController(),f,jobs:codes.map(country=>({country,offset:0,done:false})),cursor:0,seen:new Set(),max:view==='popular'?100:Infinity,paged:codes.length>1};
+ skeleton();loadMore();
+}
+async function loadMore(){
+ if(!session||loading||!['explore','popular'].includes(activeView))return;
+ const s=session;loading=true;$('more').disabled=true;$('more').hidden=results.length===0;$('more').textContent='Consultando…';
+ let got=0,failures=0,rounds=0;
+ try{
+  // For a multi-country area, use bounded batches and rotate through countries.
+  // Individual searches are paginated against the provider rather than limited to a static subset.
+  while(rounds++<(s.paged?4:3)&&got<36&&results.length<s.max){
+   const available=s.jobs.filter(j=>!j.done);if(!available.length)break;
+   const batch=[];let scanned=0;
+   while(batch.length<(s.paged?4:1)&&scanned<s.jobs.length){const j=s.jobs[s.cursor++%s.jobs.length];scanned++;if(!j.done)batch.push(j)}
+   const limit=s.max===100?100:s.paged?36:72;
+   const pages=await Promise.allSettled(batch.map(j=>api('stations/search',queryFor(s.f,j.country,j.offset,limit),s.controller.signal)));
+   if(s!==session||s.controller.signal.aborted)return;
+   pages.forEach((p,i)=>{
+    const j=batch[i];if(p.status!=='fulfilled'||!Array.isArray(p.value)){failures++;return}
+    const a=p.value;j.offset+=a.length;if(a.length<limit||s.max===100)j.done=true;
+    for(const raw of a){const st=normalize(raw),k=keyFor(st);if(!k||s.seen.has(k)||!localFilter(st,s.f)||!(st.url||st.url_resolved))continue;s.seen.add(k);results.push(st);got++}
+   });
+   if(failures===batch.length&&!got)break;
+  }
+  if(s!==session)return;
+  results.sort((a,b)=>sortRows(a,b,s.f.sort));if(results.length>s.max)results=results.slice(0,s.max);
+  if(results.length)renderCards(results);else {
+   empty(failures?'No se pudo conectar con el catálogo':'Sin coincidencias en las páginas consultadas',failures?'Comprueba tu conexión y vuelve a intentar.':'Cambia los filtros o carga más resultados si quedan páginas disponibles.');
+   if(!failures&&s.f.city&&s.f.country&&s.f.name){
+    const b=el('button','secondary','Buscar por nombre en todo el país');
+    b.onclick=()=>{$('city').value='';start('explore')};$('grid').firstElementChild.append(b);
+   }
+  }
+  $('summary').textContent=results.length?results.length+' emisoras cargadas · datos de Radio Browser':'Ninguna emisora cargada';
+  const hasMore=s.jobs.some(j=>!j.done)&&results.length<s.max;
+  $('more').hidden=!hasMore;$('more').textContent=failures?'Reintentar / cargar más ↓':'Cargar más emisoras ↓';
+  showNotice(failures?'Algunas consultas no respondieron. Puedes reintentar.':s.paged&&hasMore?'Explorando países por lotes. Carga más para ampliar los resultados.':s.f.category&&!s.f.tag&&hasMore?'La categoría se filtra sobre las páginas consultadas; abre un género concreto para una búsqueda directa.':'');
+ }finally{if(s===session){loading=false;$('more').disabled=false}}
+}
+function renderGenres(){
+ $('breadcrumb').textContent='EXPLORAR POR SONIDO';$('title').textContent='Géneros y categorías';$('summary').textContent=genres.length+' categorías · '+new Set(genres.flatMap(g=>g.tags)).size+' géneros y etiquetas seleccionadas';
+ const input=el('input','catalog-search');input.type='search';input.placeholder='Buscar género o categoría…';input.setAttribute('aria-label','Buscar género o categoría');const groups=el('div');$('genrePanel').replaceChildren(input,groups);
+ function draw(){const q=norm(input.value);groups.replaceChildren();for(const group of genres){const tags=group.tags.filter(t=>!q||norm(group.category).includes(q)||norm(t).includes(q));if(!tags.length)continue;const section=el('section','genre-group');const h=el('h3','',group.category);const box=el('div');for(const tag of tags){const b=el('button','pill',tag);b.onclick=()=>chooseGenre(tag);box.append(b)}section.append(h,box);groups.append(section)}
+ if(q){const curated=new Set(genres.flatMap(g=>g.tags));const more=[...genreNames].filter(t=>!curated.has(t)&&norm(t).includes(q)).slice(0,150);if(more.length){const g=el('section','genre-group');g.append(el('h3','','Etiquetas del catálogo'));const box=el('div');for(const tag of more){const b=el('button','pill',tag);b.onclick=()=>chooseGenre(tag);box.append(b)}g.append(box);groups.append(g)}}
+ if(!groups.children.length)groups.append(el('p','empty','No hay etiquetas que coincidan. Puedes escribir un género en el filtro para buscarlo directamente.'))}
+ input.oninput=draw;draw();
+}
+function renderLocal(view){
+ setView(view);results=[...(view==='favorites'?favorites:history)];
+ if(view==='favorites')results.sort((a,b)=>sortRows(a,b,$('sort').value));
+ $('breadcrumb').textContent='TU BIBLIOTECA';$('title').textContent=view==='favorites'?'Tus emisoras favoritas':'Escuchadas recientemente';$('summary').textContent=results.length+' emisoras guardadas en este navegador';
+ if(results.length)renderCards(results);else empty(view==='favorites'?'Todavía no tienes favoritos':'Todavía no hay historial',view==='favorites'?'Pulsa el corazón de cualquier emisora.':'Reproduce una emisora para que aparezca aquí.');
+}
+function logo(s,node=el('div','logo','♫')){node.replaceChildren(document.createTextNode('♫'));if(s.favicon){const img=document.createElement('img');img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.src=s.favicon;img.onerror=()=>img.remove();node.append(img)}return node}
+function renderCards(rows){
+ const frag=document.createDocumentFragment();
+ for(const st of rows){const k=keyFor(st);if(!k)continue;const card=el('article','card');card.dataset.key=k;
+ if(current&&keyFor(current)===k&&!$('audio').paused)card.classList.add('playing');
+ const top=el('div','card-top');top.append(logo(st));const title=el('div','station-title');const name=el('h3','',st.name);name.title=st.name;const country=GEO.find(g=>g.code===st.countrycode);const where=[flag(st.countrycode),country?.name||st.country||'Sin país',st.state].filter(Boolean).join(' · ');const loc=el('p','loc',where);loc.title=where;title.append(name,loc);top.append(title);
+ const heart=el('button','heart',favorites.some(f=>keyFor(f)===k)?'♥':'♡');heart.title='Guardar o quitar favorito';heart.setAttribute('aria-label','Favorito: '+st.name);heart.classList.toggle('saved',heart.textContent==='♥');heart.onclick=()=>toggleFav(st);top.append(heart);card.append(top);
+ const tags=el('div','tags');for(const tag of st.tags.split(',').map(t=>t.trim()).filter(Boolean).slice(0,3)){const b=el('button','tag',tag);b.title='Buscar '+tag;b.onclick=()=>chooseGenre(tag);tags.append(b)}if(!tags.children.length)tags.append(el('span','tag','Sin etiquetas'));
+ if(st.language){for(const l of st.language.split(',').map(t=>t.trim()).filter(Boolean).slice(0,2)){const b=el('button','tag lang-chip',languageLabel(l));b.title='Buscar radios en '+languageLabel(l);b.onclick=()=>chooseLanguage(l);tags.append(b)}}
+ card.append(tags);const bottom=el('div','card-bottom');const play=el('button','play','▶ Escuchar');play.dataset.play=k;play.onclick=()=>playStation(st);bottom.append(play);
+ if(st.homepage){const link=el('a','web','Web ↗');link.href=st.homepage;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label','Página oficial registrada de '+st.name);bottom.append(link)}
+ bottom.append(el('span','quality',[st.codec,st.bitrate?st.bitrate+' kbps':''].filter(Boolean).join(' · ')||'Audio'));card.append(bottom);frag.append(card)}
+ $('grid').replaceChildren(frag);updatePlaybackUI();
+}
+function updateFavCount(){$('favCount').textContent=favorites.length?'('+favorites.length+')':''}
+function toggleFav(st){const k=keyFor(st),idx=favorites.findIndex(s=>keyFor(s)===k);if(idx>=0){favorites.splice(idx,1);toast('Eliminada de favoritos')}else{favorites.unshift(st);toast('Guardada en favoritos')}store('emisferia-favorites-v1',favorites);updateFavCount();if(activeView==='favorites')renderLocal(activeView);else renderCards(results)}
+let toastTimer;function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,4000)}
+const audio=$('audio');
+function stopSource(){if(hls){hls.destroy();hls=null}audio.pause();audio.removeAttribute('src');audio.load()}
+function updatePlaybackUI(){const playing=current&&!audio.paused;const key=current&&keyFor(current);$('playPause').textContent=playing?'Ⅱ':'▶';$('playPause').disabled=!current;
+ document.querySelectorAll('.card').forEach(card=>{const p=card.querySelector('.play');const isCurrent=card.dataset.key===key;card.classList.toggle('playing',!!(isCurrent&&playing));if(p)p.textContent=isCurrent&&playing?'Ⅱ Pausar':'▶ Escuchar'})}
+function recordHistory(st){history=[st,...history.filter(x=>keyFor(x)!==keyFor(st))].slice(0,100);store('emisferia-history-v1',history)}
+let hlsLoader;
+function getHls(){if(window.Hls)return Promise.resolve(window.Hls);if(!hlsLoader)hlsLoader=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js';script.onload=()=>resolve(window.Hls);script.onerror=()=>{hlsLoader=null;script.remove();reject(Error('HLS no disponible'))};document.head.append(script)});return hlsLoader}
+async function playStation(st){
+ if(current&&keyFor(current)===keyFor(st)&&!audio.paused){audio.pause();return}
+ const attempt=++playGeneration;stopSource();current=st;if(results.some(row=>keyFor(row)===keyFor(st)))sequence=[...results];else if(!sequence.some(row=>keyFor(row)===keyFor(st)))sequence=[st];
+ logo(st,$('playerLogo'));$('nowName').textContent=st.name;$('nowMeta').textContent='Conectando a la transmisión…';
+ $('nowWeb').hidden=!st.homepage;$('nowWeb').href=st.homepage||'#';updatePlaybackUI();
+ let url=safe(st.url_resolved,true)||safe(st.url,true)||safe(st.url_resolved)||safe(st.url);
+ if(!url||(location.protocol==='https:'&&!url.startsWith('https:'))){$('nowMeta').textContent='Transmisión HTTP no compatible con esta página HTTPS';toast('La emisora solo ofrece HTTP. Prueba su web registrada.');return}
+ try{
+  if((st.hls||/\.m3u8(?:\?|$)/i.test(url))&&!audio.canPlayType('application/vnd.apple.mpegurl')){
+   const Hls=await getHls();if(attempt!==playGeneration)return;if(!Hls?.isSupported())throw Error('HLS no compatible');
+   hls=new Hls();hls.loadSource(url);hls.attachMedia(audio);
+   hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal&&attempt===playGeneration){$('nowMeta').textContent='Error en la transmisión HLS';stopSource();toast('Esta transmisión HLS no está disponible.')}});
+  }else audio.src=url;
+  await audio.play();if(attempt!==playGeneration)return;
+  if(st.stationuuid)api('url/'+encodeURIComponent(st.stationuuid)).catch(()=>{});
+ }catch(e){if(attempt!==playGeneration)return;$('nowMeta').textContent='No se pudo iniciar · intenta otra emisora';toast('No se pudo reproducir esta señal. Puedes abrir su web registrada.');updatePlaybackUI()}
+}
+function initPlayer(){
+ audio.volume=Number($('vol').value);$('vol').oninput=e=>{audio.volume=Number(e.target.value)};
+ $('playPause').onclick=()=>{if(!current)return;if(!audio.paused)audio.pause();else if(audio.src)audio.play().catch(()=>playStation(current));else playStation(current)};
+ $('stop').onclick=()=>{playGeneration++;stopSource();$('nowMeta').textContent='Reproducción detenida';updatePlaybackUI()};
+ function step(delta){const list=sequence.length?sequence:results;if(!list.length)return;const idx=list.findIndex(s=>current&&keyFor(s)===keyFor(current));playStation(list[(idx+delta+list.length)%list.length])}
+ $('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
+ audio.addEventListener('playing',()=>{if(current){$('nowMeta').textContent='● En reproducción · '+[GEO.find(g=>g.code===current.countrycode)?.name||current.country,current.codec,current.bitrate?current.bitrate+' kbps':''].filter(Boolean).join(' · ');recordHistory(current)}updatePlaybackUI()});
+ audio.addEventListener('pause',()=>{if(current&&audio.src)$('nowMeta').textContent='En pausa';updatePlaybackUI()});
+ audio.addEventListener('waiting',()=>{if(current)$('nowMeta').textContent='Cargando audio…'});
+ audio.addEventListener('error',()=>{if(audio.getAttribute('src')){$('nowMeta').textContent='Señal no disponible';updatePlaybackUI()}});
+}
+function updateLanguageList(){
+ const items=[...languageMeta.values()].sort((a,b)=>a.label.localeCompare(b.label,'es'));
+ $('languageList').replaceChildren(...items.map(item=>{const o=new Option(item.label+(item.count?' · '+item.count.toLocaleString('es-CO')+' radios':''),item.name);return o}));
+}
+function chooseLanguage(value){
+ $('language').value=value;$('q').value='';start('explore');document.querySelector('.workspace').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderLanguages(){
+ $('breadcrumb').textContent='EXPLORAR POR IDIOMA';$('title').textContent='Radio en todos los idiomas';
+ const groups=[...new Set([...languageMeta.values()].map(x=>x.category))];
+ const live=[...languageMeta.values()].filter(x=>x.count!==null).length;
+ $('summary').textContent=languageMeta.size+' opciones de idioma'+(live?' · '+live+' con recuento del catálogo':' · catálogo de búsqueda');
+ const panel=$('languagePanel'),old=panel.querySelector('input')?.value||'';
+ const input=el('input','catalog-search');input.type='search';input.placeholder='Buscar idioma: español, inglés, portugués…';input.setAttribute('aria-label','Buscar idioma');
+ input.value=old;const content=el('div');panel.replaceChildren(input,content);
+ function draw(){
+  const q=norm(input.value);content.replaceChildren();
+  for(const category of groups){
+   const entries=[...languageMeta.values()].filter(x=>x.category===category&&(!q||norm(x.name).includes(q)||norm(x.label).includes(q))).sort((a,b)=>a.label.localeCompare(b.label,'es'));
+   if(!entries.length)continue;const section=el('section','genre-group');section.append(el('h3','',category));
+   const box=el('div','lang-list');for(const item of entries){const b=el('button','lang-btn');b.append(el('strong','',item.label),el('small','',item.count!==null?item.count.toLocaleString('es-CO')+' en el catálogo':item.name));b.onclick=()=>chooseLanguage(item.name);box.append(b)}section.append(box);content.append(section);
+  }
+  if(!content.children.length)content.append(el('div','empty','No hay coincidencias. Escribe el idioma en el filtro para consultar la API.'));
+ }
+ input.oninput=draw;draw();
+}
+function externalLink(label,url,cls='ref-link'){
+ const a=el('a',cls,label+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
+}
+function focusColombia(city,query=''){
+ resetFilters();$('continent').value='América';geoOptions();$('region').value='Sudamérica';geoOptions();$('country').value='CO';$('city').value=city;$('q').value=query;start('explore');document.querySelector('.workspace').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function citySection(){
+ const section=el('section','ref-section');section.append(el('h3','','Ciudades de Colombia'),el('p','','Consulta las radios en EMISFERIA o revisa el directorio geográfico original de ARadio.'));
+ const box=el('div','ref-grid');
+ for(const [city,link] of COLOMBIA_CITIES){
+  const card=el('div','ref-card');card.append(el('strong','',city));
+  const actions=el('div','ref-actions'),b=el('button','play','Ver radios');b.onclick=()=>focusColombia(city);actions.append(b,externalLink('ARadio',link));card.append(actions);box.append(card);
+ }
+ section.append(box);return section;
+}
+function referenceSection(refs){
+ const section=el('section','ref-section');section.append(el('h3','','Cartagena · referencias de ARadio'),el('p','','Fichas externas identificadas. Buscar señal consulta Radio Browser por nombre y ciudad; selecciona un resultado compatible para escuchar aquí. La ficha original permite comprobar coincidencias.'));
+ const box=el('div','ref-grid');
+ for(const ref of refs){const card=el('div','ref-card');card.append(el('strong','',ref.name),el('small','','Cartagena, Colombia · ARadio'));
+  const actions=el('div','ref-actions');const b=el('button','play','Buscar señal');b.onclick=()=>focusColombia(ref.city,ref.query);
+  actions.append(b,externalLink('Ficha',ref.url));card.append(actions);box.append(card)}
+ section.append(box);return section;
+}
+function renderSources(){
+ $('breadcrumb').textContent='DIRECTORIOS Y MAPAS';$('title').textContent='Fuentes de radio';$('summary').textContent='Consulta directorios externos y descubre nuevas emisoras.';
+ const panel=$('sourcePanel'),grid=el('div','source-grid');panel.replaceChildren(grid);
+ for(const src of EXTERNAL_SOURCES){const card=el('article','source-card'),top=el('div','source-top');const logo=el('div','logo',src.initial),head=el('div');head.append(el('h3','',src.name),el('p','',src.type));top.append(logo,head);card.append(top,el('p','',src.desc),externalLink('Abrir directorio',src.url,'source-main'));const links=el('div','source-links');for(const [label,url] of src.links)links.append(externalLink(label,url));card.append(links);grid.append(card)}
+ panel.append(citySection(),referenceSection(CARTAGENA_REFERENCES));
+}
+function renderGeographicReferences(f){
+ const box=$('localReferences');box.replaceChildren();box.hidden=true;
+ if(f.country!=='CO')return;
+ const city=norm(f.city);
+ if(city==='cartagena'){
+  const refs=CARTAGENA_REFERENCES.filter(r=>!f.name||norm(r.name).includes(norm(f.name))||norm(r.query).includes(norm(f.name)));
+  if(refs.length){box.append(referenceSection(refs));box.hidden=false}
+ }else if(city){const item=COLOMBIA_CITIES.find(x=>norm(x[0])===city);if(item){const hint=el('section','ref-section');hint.append(el('h3','',item[0]+' · directorio local'),externalLink('Consultar ARadio',item[1]));box.append(hint);box.hidden=false}}
+ else{const hint=el('section','ref-section');hint.append(el('h3','','Colombia · otras fuentes'));const actions=el('div','city-buttons');actions.append(externalLink('ARadio','https://aradio.org/es/countries/colombia'),externalLink('GeoRadios','https://georadios.com/es/paises/colombia/'),externalLink('World Radio Map','https://worldradiomap.com/co/'));hint.append(actions);box.append(hint);box.hidden=false}
+}
+init();

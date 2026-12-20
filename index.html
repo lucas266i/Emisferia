@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10151d"><meta name="description" content="Explora radios de todo el mundo por género y ubicación. Escúchalas sin salir de Emisferia.">
+<title>EMISFERIA · Radio sin fronteras</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2317d6a5'/%3E%3Cpath d='M13 29v6m9-14v22m10-29v36m10-29v22m9-14v6' stroke='%230d1720' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script src="catalog.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<header class="top"><a href="#inicio" class="brand" aria-label="Emisferia, inicio"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>EMIS<span>FERIA</span><small>RADIO SIN FRONTERAS</small></span></a><nav aria-label="Navegación principal"><button data-view="explore" class="nav active">Explorar</button><button data-view="genres" class="nav">Géneros</button><button data-view="languages" class="nav">Idiomas</button><button data-view="sources" class="nav">Fuentes</button><button data-view="popular" class="nav">Top 100</button><button data-view="favorites" class="nav">♡ Favoritos <span id="favCount"></span></button><button data-view="history" class="nav">Historial</button></nav><button id="theme" class="icon" title="Cambiar tema" aria-label="Cambiar tema">☀</button></header>
+<main id="inicio">
+<section class="hero"><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> RADIO EN INTERNET</div><h1>El mundo<br>suena <em>diferente.</em></h1><p>Descubre emisoras de todo el planeta, desde salsa y vallenato hasta jazz, techno y rock.</p><form id="searchForm" class="search-bar"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Buscar una emisora…" aria-label="Buscar por nombre de emisora"><button class="primary" type="submit">Buscar</button></form></div><div class="hero-art" aria-hidden="true"><div class="orbit orbit1"></div><div class="orbit orbit2"></div><div class="orbit orbit3"></div><div class="dial"><div class="dial-inner"><div class="signal"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="fm">ON AIR</div></div></div><div class="float-chip float-one">♫ &nbsp; SALSA</div><div class="float-chip float-two">◉ &nbsp; JAZZ</div><div class="float-chip float-three">≋ &nbsp; ELECTRÓNICA</div></div></section>
+<section class="quick" aria-label="Géneros destacados"><b>Explora por sonido</b><div id="quickGenres" class="quick-list"></div></section>
+<div class="workspace">
+<aside class="filters"><div class="filter-heading"><h2>Filtros</h2><button id="reset" class="textbtn">Limpiar</button></div>
+<label for="continent" class="caption">Ubicación</label>
+<select id="continent" aria-label="Continente"><option value="">Todos los continentes</option></select>
+<select id="region" aria-label="Subregión"><option value="">Todas las regiones</option></select>
+<select id="country" aria-label="País"><option value="">Todos los países</option></select>
+<label for="city" class="label">Ciudad o estado</label><input id="city" type="text" list="cityList" placeholder="Ej. Bogotá, Lima…" autocomplete="off"><datalist id="cityList"></datalist><small class="hint">Según la ubicación registrada en la fuente.</small>
+<label for="category" class="caption">Música y contenido</label><select id="category" aria-label="Categoría"><option value="">Todas las categorías</option></select>
+<label for="genre" class="label">Género</label><input id="genre" type="text" list="genreList" placeholder="Todos los géneros" autocomplete="off"><datalist id="genreList"></datalist>
+<label for="language" class="label">Idioma de emisión</label><input id="language" type="text" list="languageList" placeholder="Todos los idiomas"><datalist id="languageList"><option value="spanish">Español</option><option value="english">Inglés</option><option value="portuguese">Portugués</option><option value="french">Francés</option><option value="italian">Italiano</option><option value="german">Alemán</option></datalist>
+<label for="quality" class="label">Calidad mínima</label><select id="quality"><option value="">Cualquiera</option><option value="64">64 kbps</option><option value="128">128 kbps</option><option value="192">192 kbps</option><option value="320">320 kbps</option></select>
+<label class="check"><input id="secure" type="checkbox" checked> Solo transmisiones HTTPS</label>
+<button class="primary apply" id="apply">Aplicar filtros</button><button id="sourceShortcut" class="textbtn source">Consultar otras fuentes y ciudades →</button>
+</aside>
+<section class="results" aria-live="polite"><div class="results-head"><div><p class="kicker" id="breadcrumb">DIRECTORIO MUNDIAL</p><h2 id="title">Emisoras populares</h2><p id="summary">Consultando el catálogo de radios…</p></div><div class="sortbox"><button id="shuffle" class="secondary" title="Reproducir una emisora aleatoria">⤨ Aleatoria</button><select id="sort" aria-label="Orden de emisoras"><option value="votes">Popularidad</option><option value="clicktrend">Tendencia</option><option value="name">Nombre A–Z</option><option value="bitrate">Calidad</option></select></div></div>
+<div id="genrePanel" hidden></div><div id="languagePanel" hidden></div><div id="sourcePanel" hidden></div><div id="notice" hidden></div><div id="grid" class="grid"></div><div id="localReferences" hidden></div><div class="more-wrap"><button class="secondary" id="more" hidden>Cargar más emisoras ↓</button></div>
+</section></div>
+<footer>EMISFERIA · Reproducción de transmisiones públicas de terceros. La disponibilidad, permisos y contenido dependen de cada emisora. <a href="https://www.radio-browser.info/" target="_blank" rel="noopener">Radio Browser</a>.</footer>
+</main>
+<section class="player" aria-label="Reproductor de radio"><div class="now"><div id="playerLogo" class="logo placeholder">♫</div><div class="now-text"><strong id="nowName">Elige una emisora</strong><span id="nowMeta">La radio te acompaña mientras navegas</span></div><a id="nowWeb" hidden target="_blank" rel="noopener" title="Web de la emisora">↗</a></div><div class="player-center"><button class="round" id="prev" title="Anterior" aria-label="Emisora anterior">◀</button><button class="play-big" id="playPause" title="Reproducir o pausar" aria-label="Reproducir o pausar" disabled>▶</button><button class="round" id="next" title="Siguiente" aria-label="Emisora siguiente">▶</button></div><div class="volume"><span aria-hidden="true">◖</span><input type="range" id="vol" min="0" max="1" step=".01" value=".7" aria-label="Volumen"><button class="round" id="stop" title="Detener" aria-label="Detener">■</button></div><audio id="audio" preload="none"></audio></section><div id="toast" role="status" hidden></div>
+</body></html>
