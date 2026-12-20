@@ -175,7 +175,7 @@ const MUSIC_COLLECTIONS=[
     "links": [
       [
         "Jibaro Radio · ficha",
-        "https://mytuner-radio.com/es/emisora/jibaro-radio-489829/"
+        "https://mytuner-radio.com/radio/jibaro-radio-489829/"
       ],
       [
         "La Onda Jíbara · ficha",
@@ -515,11 +515,12 @@ const JIBARA_DIRECTORY=[
     "city": "Palm Bay, Florida",
     "countrycode": "US",
     "homepage": "https://www.jibaroradio.com/",
-    "source": "https://mytuner-radio.com/es/emisora/jibaro-radio-489829/",
+    "source": "https://mytuner-radio.com/radio/jibaro-radio-489829/",
     "matches": [
       "jibaro radio"
     ],
-    "tags": "música jíbara,folk,puerto rico"
+    "tags": "música jíbara,folk,puerto rico",
+    "sourceLabel": "myTuner"
   },
   {
     "id": "radio-jibara",
@@ -549,7 +550,13 @@ const JIBARA_DIRECTORY=[
       "la onda jibara",
       "onda jibara"
     ],
-    "tags": "música jíbara,folclor,puerto rico"
+    "tags": "música jíbara,folclor,puerto rico",
+    "extraSources": [
+      {
+        "label": "Emisoras Puerto Rico",
+        "url": "https://www.emisoras-puertorico.com/la-onda-jibara"
+      }
+    ]
   },
   {
     "id": "puertorriquena-radio",

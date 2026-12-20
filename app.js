@@ -359,7 +359,7 @@ function jibaraRegistered(data){
   const actions=el('div','ref-actions');
   if(stream){const b=el('button','play','▶ Escuchar aquí');b.onclick=()=>playStation(stream);actions.append(b)}
   else{const b=el('button','play','Buscar señal');b.onclick=()=>{resetFilters();$('q').value=ref.matches[0];start('explore');document.querySelector('.workspace').scrollIntoView({behavior:'smooth',block:'start'})};actions.append(b)}
-  actions.append(externalLink('Web',ref.homepage),externalLink('Ficha',ref.source));
+  actions.append(externalLink('Web',ref.homepage),externalLink(ref.sourceLabel||'Ficha',ref.source));for(const item of ref.extraSources||[])actions.append(externalLink(item.label,item.url));
   card.append(actions,el('small','',candidate?'Señal de Radio Browser':ref.stream?'Señal publicada en fuente externa · disponibilidad variable':'Enlace registrado · señal directa pendiente'));box.append(card);
  }
  section.append(box);return section;
