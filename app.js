@@ -135,29 +135,31 @@ function start(view){
  $('summary').textContent='Consultando el catálogo de radios…';
  document.querySelectorAll('[data-genre]').forEach(b=>b.classList.toggle('selected',b.dataset.genre===f.tag));
  let codes=f.country?[f.country]:f.continent||f.region?GEO.filter(g=>(!f.continent||g.continent===f.continent)&&(!f.region||g.region===f.region)).map(g=>g.code):[''];
- session={id:generation,controller:new AbortController(),f,jobs:codes.map(country=>({country,offset:0,done:false})),cursor:0,seen:new Set(),max:view==='popular'?100:Infinity,paged:codes.length>1};
+ session={id:generation,controller:new AbortController(),f,jobs:codes.map(country=>({country,offset:0,done:false})),cursor:0,seen:new Set(),seenStreams:new Set(),max:view==='popular'?100:Infinity,paged:codes.length>1};
  skeleton();loadMore();
 }
 async function loadMore(){
  if(!session||loading||!['explore','popular'].includes(activeView))return;
  const s=session;loading=true;$('more').disabled=true;$('more').hidden=results.length===0;$('more').textContent='Consultando…';
  let got=0,failures=0,rounds=0;
+ const target=s.max===100?100:results.length===0?272:200;
  try{
   // For a multi-country area, use bounded batches and rotate through countries.
   // Individual searches are paginated against the provider rather than limited to a static subset.
-  while(rounds++<(s.paged?4:3)&&got<36&&results.length<s.max){
+  while(rounds++<(s.paged?8:6)&&got<target&&results.length<s.max){
    const available=s.jobs.filter(j=>!j.done);if(!available.length)break;
    const batch=[];let scanned=0;
-   while(batch.length<(s.paged?4:1)&&scanned<s.jobs.length){const j=s.jobs[s.cursor++%s.jobs.length];scanned++;if(!j.done)batch.push(j)}
-   const limit=s.max===100?100:s.paged?36:72;
+   while(batch.length<Math.min(s.paged?4:1,target-got,s.max-results.length)&&scanned<s.jobs.length){const j=s.jobs[s.cursor++%s.jobs.length];scanned++;if(!j.done)batch.push(j)}
+   const remaining=Math.min(target-got,s.max-results.length);
+   const limit=Math.max(1,Math.floor(remaining/batch.length));
    const pages=await Promise.allSettled(batch.map(j=>api('stations/search',queryFor(s.f,j.country,j.offset,limit),s.controller.signal)));
    if(s!==session||s.controller.signal.aborted)return;
    pages.forEach((p,i)=>{
     const j=batch[i];if(p.status!=='fulfilled'||!Array.isArray(p.value)){failures++;return}
-    const a=p.value;j.offset+=a.length;if(a.length<limit||s.max===100)j.done=true;
-    for(const raw of a){const st=normalize(raw),k=keyFor(st);if(!k||s.seen.has(k)||!localFilter(st,s.f)||!(st.url||st.url_resolved))continue;s.seen.add(k);results.push(st);got++}
+    const a=p.value;j.offset+=a.length;if(a.length<limit)j.done=true;
+    for(const raw of a){const st=normalize(raw),k=keyFor(st),stream=st.url_resolved||st.url;if(!k||!stream||s.seen.has(k)||s.seenStreams.has(stream)||!localFilter(st,s.f))continue;s.seen.add(k);s.seenStreams.add(stream);results.push(st);got++}
    });
-   if(failures===batch.length&&!got)break;
+   if(pages.every(p=>p.status!=='fulfilled'||!Array.isArray(p.value)))break;
   }
   if(s!==session)return;
   results.sort((a,b)=>sortRows(a,b,s.f.sort));if(results.length>s.max)results=results.slice(0,s.max);
@@ -170,7 +172,7 @@ async function loadMore(){
   }
   $('summary').textContent=results.length?results.length+' emisoras cargadas · datos de Radio Browser':'Ninguna emisora cargada';
   const hasMore=s.jobs.some(j=>!j.done)&&results.length<s.max;
-  $('more').hidden=!hasMore;$('more').textContent=failures?'Reintentar / cargar más ↓':'Cargar más emisoras ↓';
+  $('more').hidden=!hasMore;$('more').textContent=failures?'Reintentar / cargar más ↓':'Cargar hasta 200 más ↓';
   showNotice(failures?'Algunas consultas no respondieron. Puedes reintentar.':s.paged&&hasMore?'Explorando países por lotes. Carga más para ampliar los resultados.':s.f.category&&!s.f.tag&&hasMore?'La categoría se filtra sobre las páginas consultadas; abre un género concreto para una búsqueda directa.':'');
  }finally{if(s===session){loading=false;$('more').disabled=false}}
 }
