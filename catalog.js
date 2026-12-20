@@ -135,6 +135,13 @@ const MUSIC_COLLECTIONS=[
     "quota": 12,
     "queries": [
       {
+        "name": "Puertorriqueña Radio"
+      },
+      {"name":"Puertoriqueña Radio"},
+      {"name":"Cabo Rojo Radio"},
+      {"name":"Radio Procer"},
+      {"name":"La Onda Jibara"},
+      {
         "name": "jibaro"
       },
       {
@@ -494,5 +501,100 @@ const MUSIC_COLLECTIONS=[
         "tag": "latin music"
       }
     ]
+  }
+];
+
+
+// Registro editorial de emisoras aportadas por el usuario y fuentes públicas.
+const JIBARA_DIRECTORY=[
+  {
+    "id": "jibaro-radio",
+    "name": "Jíbaro Radio",
+    "description": "Música típica puertorriqueña",
+    "type": "Especializada",
+    "city": "Palm Bay, Florida",
+    "countrycode": "US",
+    "homepage": "https://www.jibaroradio.com/",
+    "source": "https://mytuner-radio.com/es/emisora/jibaro-radio-489829/",
+    "matches": [
+      "jibaro radio"
+    ],
+    "tags": "música jíbara,folk,puerto rico"
+  },
+  {
+    "id": "radio-jibara",
+    "name": "Radio Jíbara",
+    "description": "Trovadores y música jíbara 24 horas",
+    "type": "Especializada",
+    "city": "Renton, Washington / Puerto Rico",
+    "countrycode": "US",
+    "homepage": "https://zeno.fm/radio/radio-Jibara/",
+    "source": "https://mytuner-radio.com/es/emisora/radio-jibara-509068/",
+    "matches": [
+      "radio jibara"
+    ],
+    "tags": "música jíbara,trova,puerto rico"
+  },
+  {
+    "id": "onda-jibara",
+    "name": "La Onda Jíbara",
+    "description": "Música tradicional de Puerto Rico",
+    "type": "Especializada",
+    "city": "San Juan",
+    "countrycode": "PR",
+    "homepage": "https://www.laondatropikalradio.com/",
+    "source": "https://radios.im/puerto-rico/la-onda-jibara",
+    "stream": "https://panel.laondatropikal.com/listen/la_onda_jibara/radio.mp3",
+    "matches": [
+      "la onda jibara",
+      "onda jibara"
+    ],
+    "tags": "música jíbara,folclor,puerto rico"
+  },
+  {
+    "id": "puertorriquena-radio",
+    "name": "Puertorriqueña Radio",
+    "description": "Seis, décimas y aguinaldos",
+    "type": "Especializada",
+    "city": "Puerto Rico",
+    "countrycode": "PR",
+    "homepage": "https://puertorriquenaradio.blogspot.com",
+    "source": "https://www.emisoras-puertorico.com/puertoriquena-radio",
+    "matches": [
+      "puertorriquena radio",
+      "puertoriquena radio"
+    ],
+    "tags": "seis,decimas,aguinaldos"
+  },
+  {
+    "id": "cabo-rojo-radio",
+    "name": "Cabo Rojo Radio",
+    "description": "Programas de música jíbara",
+    "type": "Programación relacionada",
+    "city": "Cabo Rojo",
+    "countrycode": "PR",
+    "homepage": "https://caborojoradio.com/",
+    "source": "https://live365.com/es/station-index",
+    "matches": [
+      "cabo rojo radio"
+    ],
+    "tags": "programación variada,música típica"
+  },
+  {
+    "id": "radio-procer",
+    "name": "Radio Prócer",
+    "description": "Programación musical y cultural puertorriqueña",
+    "type": "Programación relacionada",
+    "city": "Barranquitas",
+    "countrycode": "PR",
+    "homepage": "https://www.radioprocer1380.com/",
+    "source": "https://netplayer.net/radio/procer-14887/listen",
+    "stream": "https://sp.unoredcdn.net/8050/stream",
+    "matches": [
+      "radio procer",
+      "procer",
+      "wola"
+    ],
+    "tags": "folclor,programación variada"
   }
 ];

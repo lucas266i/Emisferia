@@ -346,6 +346,25 @@ function allocateCollections(entries){
  while(all.length<COLLECTION_TARGET&&advanced){advanced=false;for(const q of queues){while(q.index<q.rows.length){advanced=true;if(uniqueAdd(q.rows[q.index++],q.group))break}if(all.length>=COLLECTION_TARGET)break}}
  return {byGroup,all,failures:entries.reduce((n,e)=>n+e.failures,0)};
 }
+
+function jibaraRegistered(data){
+ const section=el('section','ref-section jibara-directory');
+ section.append(el('h3','','Registro de música jíbara y folclor puertorriqueño'),el('p','',''+JIBARA_DIRECTORY.length+' emisoras registradas · las fichas permanecen disponibles aunque el catálogo automático no responda. Las emisoras de programación relacionada no emiten exclusivamente música jíbara.'));
+ const box=el('div','ref-grid');
+ for(const ref of JIBARA_DIRECTORY){
+  const card=el('article','ref-card');card.dataset.registered=ref.id;
+  const candidate=(data?.all||[]).find(s=>ref.matches.some(n=>norm(s.name)===n||norm(s.name).startsWith(n+' ')||norm(s.name).startsWith(n+' (')));
+  const stream=candidate|| (ref.stream?normalize({name:ref.name,countrycode:ref.countrycode,state:ref.city,tags:ref.tags,language:'spanish',homepage:ref.homepage,url:ref.stream,url_resolved:ref.stream}):null);
+  card.append(el('strong','',ref.name),el('small','',ref.type+' · '+ref.city),el('p','',ref.description));
+  const actions=el('div','ref-actions');
+  if(stream){const b=el('button','play','▶ Escuchar aquí');b.onclick=()=>playStation(stream);actions.append(b)}
+  else{const b=el('button','play','Buscar señal');b.onclick=()=>{resetFilters();$('q').value=ref.matches[0];start('explore');document.querySelector('.workspace').scrollIntoView({behavior:'smooth',block:'start'})};actions.append(b)}
+  actions.append(externalLink('Web',ref.homepage),externalLink('Ficha',ref.source));
+  card.append(actions,el('small','',candidate?'Señal de Radio Browser':ref.stream?'Señal publicada en fuente externa · disponibilidad variable':'Enlace registrado · señal directa pendiente'));box.append(card);
+ }
+ section.append(box);return section;
+}
+
 function collectionTiles(data){
  const panel=$('collectionPanel');panel.className='collection-panel';panel.replaceChildren();
  panel.append(el('h3','','Estilos y radios destacadas'));
@@ -356,12 +375,13 @@ function collectionTiles(data){
  for(const group of [{id:'all',label:'Todas las selecciones',description:'Todas las señales únicas'},...MUSIC_COLLECTIONS]){
   const rows=group.id==='all'?data?.all:data?.byGroup[group.id];
   const b=el('button','collection-tile'+(collectionActive===group.id?' active':''));b.dataset.collection=group.id;b.setAttribute('aria-pressed',String(collectionActive===group.id));b.title=group.description;
-  b.append(el('strong','',group.label),el('span','',data?(rows.length+' emisoras'):'Consultando…'));
+  b.append(el('strong','',group.label),el('span','',group.id==='jibara'?(JIBARA_DIRECTORY.length+' registradas'+(data?' · '+rows.length+' señales API':'')):data?(rows.length+' emisoras'):'Consultando…'));
   b.onclick=()=>{collectionActive=group.id;if(collectionData)renderCollectionResults();else collectionTiles(null)};grid.append(b);
  }
  panel.append(grid);
  const selected=MUSIC_COLLECTIONS.find(g=>g.id===collectionActive);
- const refs=selected?selected.links||[]:MUSIC_COLLECTIONS.flatMap(g=>g.links||[]);
+ if(collectionActive==='jibara')panel.append(jibaraRegistered(data));
+ const refs=selected?(selected.id==='jibara'?[]:selected.links||[]):MUSIC_COLLECTIONS.filter(g=>g.id!=='jibara').flatMap(g=>g.links||[]);
  if(refs.length){const box=el('div','collection-links');box.append(el('strong','','Webs y fichas de referencia:'));for(const [label,url] of refs)box.append(externalLink(label,url));panel.append(box)}
  const actions=el('div','collection-actions');
  const b=el('button','secondary','Actualizar selecciones');b.disabled=!data;b.onclick=()=>{collectionData=null;start('collections')};
@@ -373,6 +393,7 @@ function renderCollectionResults(){
  results=[...(group?collectionData.byGroup[group.id]:collectionData.all)].sort((a,b)=>sortRows(a,b,$('sort').value));
  $('breadcrumb').textContent='SELECCIONES MUSICALES';$('title').textContent=group?group.label:'Descubre más emisoras por estilo';
  $('summary').textContent=results.length+' emisoras únicas'+(group?' · '+group.description:' · '+MUSIC_COLLECTIONS.length+' selecciones musicales');
+ if(group?.id==='jibara')$('summary').textContent=JIBARA_DIRECTORY.length+' emisoras registradas · '+results.length+' señales del catálogo automático';
  collectionTiles(collectionData);
  if(results.length)renderCards(results);else empty('No hay señales HTTPS en esta selección','Consulta las fichas disponibles o vuelve a actualizar cuando haya más emisoras en el catálogo.');
  const notes=[];

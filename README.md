@@ -36,3 +36,6 @@ La app no recopila cuentas ni tiene analítica propia. La API externa recibe con
 
 ## V4 · Selecciones +500
 La sección Selecciones +500 reúne resultados musicales de Radio Browser por categorías específicas (salsa, jíbara, cubana, son cubano, merengue, Blu Radio Colombia, música italiana/francesa/japonesa/alemana, electrónica, dance y otros ritmos latinos). Se intenta obtener **al menos 500 señales únicas** cuando la fuente dispone de suficientes registros; la cifra visible corresponde a los resultados reales, no a un total inventado. Se descartan transmisiones repetidas por UUID y URL y se muestran referencias web verificadas para estaciones o estilos de disponibilidad limitada; esos enlaces no se contabilizan como señales de audio.
+
+### Registro de folclor puertorriqueño (4.1)
+Seis fichas editoriales independientes de Radio Browser, con especialidad, ubicación, web y ficha de origen. Las señales directas publicadas por fuentes externas tienen disponibilidad variable y no se suman al recuento de la API. Los programas de música jíbara se distinguen de emisoras especializadas.
